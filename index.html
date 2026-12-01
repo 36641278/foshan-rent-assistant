@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="佛山租房助手">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>佛山便宜租房 · 信息助手</title>
+<style>
+  :root{
+    --bg:#f4f7f6; --panel:#ffffff; --panel-2:#fbfdfc;
+    --text:#12211d; --muted:#6b7f79; --line:#e2eae7;
+    --brand:#0d9488; --brand-2:#14b8a6; --brand-soft:#e6f6f3;
+    --price:#e0483e; --gold:#f59e0b; --ok:#16a34a;
+    --shadow:0 1px 2px rgba(16,40,34,.05), 0 10px 26px rgba(16,40,34,.07);
+    --radius:16px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0d1412; --panel:#151f1c; --panel-2:#111a18;
+    --text:#e7f0ed; --muted:#93a7a1; --line:#243330;
+    --brand:#2dd4bf; --brand-2:#5eead4; --brand-soft:#10302b;
+    --price:#ff7a6e; --gold:#fbbf24; --ok:#4ade80;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 10px 26px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:14px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:none;background:none}
+  a{color:var(--brand)}
+  .app{max-width:1300px;margin:0 auto;padding:0 18px}
+
+  /* ---------- header ---------- */
+  header.top{
+    position:sticky; top:0; z-index:40;
+    background:var(--panel);
+    background:color-mix(in srgb, var(--panel) 88%, transparent);
+    backdrop-filter:blur(14px) saturate(1.2);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{display:flex;align-items:center;gap:14px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.3px}
+  .logo{
+    width:34px;height:34px;border-radius:11px;flex:none;
+    background:linear-gradient(140deg,var(--brand),var(--brand-2));
+    display:grid;place-items:center;color:#fff;font-size:16px;
+    box-shadow:0 6px 16px color-mix(in srgb, var(--brand) 40%, transparent);
+  }
+  .brand small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.5px}
+  .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .icon-btn{
+    height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel);color:var(--muted);display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;transition:.15s;
+  }
+  .icon-btn:hover{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:26px 0 6px}
+  .hero h1{margin:0 0 6px;font-size:26px;letter-spacing:-.4px}
+  .hero h1 em{font-style:normal;color:var(--brand)}
+  .hero p{margin:0;color:var(--muted);font-size:13.5px}
+  .hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+  .stat-chip{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:9px 14px;display:flex;flex-direction:column;gap:1px;min-width:104px;
+    box-shadow:var(--shadow);
+  }
+  .stat-chip b{font-size:17px;letter-spacing:-.2px}
+  .stat-chip span{font-size:11.5px;color:var(--muted)}
+  .stat-chip.hot b{color:var(--price)}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;align-items:center;gap:6px;margin:18px 0 14px;flex-wrap:wrap}
+  .tab{
+    padding:8px 15px;border-radius:11px;font-size:13.5px;color:var(--muted);
+    border:1px solid transparent;font-weight:600;transition:.15s;
+  }
+  .tab:hover{background:var(--panel);color:var(--text)}
+  .tab.on{background:var(--brand);color:#fff;box-shadow:0 6px 16px color-mix(in srgb, var(--brand) 32%, transparent)}
+  .tab .badge{
+    display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;
+    background:color-mix(in srgb, currentColor 16%, transparent);font-size:11.5px;
+  }
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:20px;align-items:start;padding-bottom:120px}
+
+  /* ---------- filters ---------- */
+  .filters{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);position:sticky;top:78px;
+    max-height:calc(100vh - 100px);overflow:auto;
+  }
+  .filters::-webkit-scrollbar{width:6px}
+  .filters::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+  .f-group{padding-bottom:14px;margin-bottom:14px;border-bottom:1px dashed var(--line)}
+  .f-group:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .f-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .f-label .hint{font-weight:400;font-size:11px;opacity:.8}
+  .search{position:relative}
+  .search input{
+    width:100%;height:38px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel-2);padding:0 34px 0 34px;outline:none;transition:.15s;font-size:13.5px;
+  }
+  .search input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent)}
+  .search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+  .search .clr{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;padding:2px 5px;border-radius:6px}
+  .search .clr:hover{background:var(--line)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    padding:5px 11px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel-2);font-size:12.5px;color:var(--muted);transition:.13s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .chip .n{opacity:.65;font-size:11px;margin-left:3px}
+  .price-inputs{display:flex;align-items:center;gap:7px;margin-top:9px}
+  .price-inputs input{
+    width:100%;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel-2);padding:0 9px;outline:none;font-size:13px;
+  }
+  .price-inputs input:focus{border-color:var(--brand)}
+  .price-inputs span{color:var(--muted);font-size:12px}
+  .btn-reset{
+    width:100%;height:36px;border-radius:10px;border:1px dashed var(--line);
+    color:var(--muted);font-size:13px;transition:.15s;margin-top:2px;
+  }
+  .btn-reset:hover{color:var(--price);border-color:var(--price)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;
+    background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 13px;
+    box-shadow:var(--shadow);
+  }
+  .toolbar .count{font-size:13px;color:var(--muted)}
+  .toolbar .count b{color:var(--text);font-size:15px}
+  .toolbar .spacer{flex:1}
+  select.sort{
+    height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);
+    padding:0 9px;font-size:13px;outline:none;cursor:pointer;
+  }
+  select.sort:focus{border-color:var(--brand)}
+  .btn-sm{
+    height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);
+    background:var(--panel-2);font-size:13px;color:var(--muted);transition:.15s;display:inline-flex;align-items:center;gap:5px;
+  }
+  .btn-sm:hover{color:var(--brand);border-color:var(--brand)}
+  .btn-primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .btn-primary:hover{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(276px,1fr));gap:13px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;
+    box-shadow:var(--shadow);transition:.18s;position:relative;display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-2px);border-color:color-mix(in srgb, var(--brand) 45%, var(--line))}
+  .card.picked{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb, var(--brand) 25%, transparent),var(--shadow)}
+  .card-top{display:flex;gap:8px;align-items:flex-start}
+  .card-top h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.2px;line-height:1.35}
+  .card-top .sub{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .fav{
+    flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+    color:#c7d2ce;font-size:15px;transition:.15s;margin-left:auto;
+  }
+  .fav:hover{background:color-mix(in srgb, var(--price) 12%, transparent);color:var(--price)}
+  .fav.on{color:var(--price)}
+  .price-row{display:flex;align-items:baseline;gap:8px;margin:10px 0 8px}
+  .price{font-size:23px;font-weight:800;color:var(--price);letter-spacing:-.8px;line-height:1}
+  .price small{font-size:12px;font-weight:500;margin-left:1px;opacity:.75}
+  .price-row .unit{font-size:11.5px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);padding:2px 7px;border-radius:7px}
+  .meta{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:12px;color:var(--muted);margin-bottom:9px}
+  .meta i{font-style:normal;opacity:.55}
+  .tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+  .tag{
+    font-size:11px;padding:2px 7px;border-radius:6px;background:var(--brand-soft);
+    color:var(--brand);font-weight:500;
+  }
+  html[data-theme="dark"] .tag{color:var(--brand-2)}
+  .addr{
+    display:block;font-size:11.5px;color:var(--muted);text-decoration:none;
+    margin:-1px 0 9px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    transition:.13s;
+  }
+  .addr:hover{color:var(--brand);text-decoration:underline}
+  .role{font-size:10.5px;padding:2px 7px;border-radius:6px;font-weight:700;margin-right:1px}
+  .role.own{background:#e6f6ee;color:#15803d}
+  .role.agent{background:#eef1f0;color:#6b7f79}
+  .role.apartment{background:#e8f0fe;color:#1d4ed8}
+  .role.roommate{background:#fdf1e3;color:#b45309}
+  html[data-theme="dark"] .role.own{background:#10301f;color:#4ade80}
+  html[data-theme="dark"] .role.agent{background:#202c29;color:#9fb3ad}
+  html[data-theme="dark"] .role.apartment{background:#12203a;color:#93b4fd}
+  html[data-theme="dark"] .role.roommate{background:#33240f;color:#fbbf24}
+  .contact{
+    font-size:11.5px;color:var(--muted);margin-bottom:10px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .contact b{color:var(--text);font-weight:600}
+  .addr-big{
+    display:block;font-size:12.5px;color:var(--brand);text-decoration:none;background:var(--brand-soft);
+    border:1px solid transparent;border-radius:10px;padding:8px 11px;line-height:1.5;transition:.15s;
+    margin-bottom:12px;
+  }
+  .addr-big:hover{border-color:var(--brand);text-decoration:underline}
+  .coord-line{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);
+    margin:-4px 0 12px;
+  }
+  .coord-line .coord-ok{color:var(--ok);font-weight:600}
+  .coord-line button{
+    height:26px;padding:0 10px;border-radius:7px;border:1px dashed var(--line);
+    background:transparent;color:var(--muted);font-size:11.5px;transition:.13s;
+  }
+  .coord-line button:hover{color:var(--brand);border-color:var(--brand)}
+  /* 导入 */
+  .imp-text{
+    width:100%;min-height:150px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel-2);padding:10px;font-size:12.5px;line-height:1.65;
+    resize:vertical;outline:none;font-family:ui-monospace,Consolas,"PingFang SC",monospace;
+  }
+  .imp-text:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent)}
+  .imp-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .imp-count{font-size:12.5px;color:var(--muted);margin:8px 0 6px}
+  .imp-table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+  .imp-table th{
+    font-size:11px;color:var(--muted);text-align:left;padding:6px 5px;
+    border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap;
+  }
+  .imp-table td{
+    padding:6px 5px;border-bottom:1px solid var(--line);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .imp-table td button{
+    font-size:11px;color:var(--price);border:1px solid var(--line);border-radius:6px;
+    padding:1px 7px;background:transparent;
+  }
+  .imp-table td button:hover{border-color:var(--price)}
+  /* 联系方式盒 */
+  .cbox{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:12px}
+  .c-main{font-size:13.5px;font-weight:600;margin-bottom:8px}
+  .c-lines{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+  .c-phone,.c-wx{
+    font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--panel);
+    border-radius:9px;padding:5px 11px;color:var(--brand);transition:.15s;font-weight:600;
+  }
+  .c-phone:hover,.c-wx:hover{border-color:var(--brand);background:var(--brand-soft)}
+  .c-none{font-size:12px;color:var(--muted)}
+  .c-tip{font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:10px}
+  .c-edit{
+    height:32px;padding:0 12px;border-radius:8px;border:1px dashed var(--line);
+    background:transparent;color:var(--muted);font-size:12.5px;transition:.15s;
+  }
+  .c-edit:hover{color:var(--brand);border-color:var(--brand)}
+  .c-edit.primary-btn{background:var(--brand);border:1px solid var(--brand);color:#fff}
+  .c-edit.primary-btn:hover{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+  .fld{display:block;margin-bottom:12px}
+  .fld span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:600}
+  .fld input{
+    width:100%;height:38px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel-2);padding:0 11px;outline:none;font-size:13.5px;transition:.15s;
+  }
+  .fld input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent)}
+  /* 示例数据提示条 */
+  .demo-banner{
+    display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    background:#fff7e6;border:1px solid #f0d49a;color:#8a5a00;border-radius:12px;
+    padding:10px 14px;font-size:12.5px;line-height:1.6;margin:14px 0 0;
+  }
+  .demo-banner b{color:#7a4d00}
+  .demo-banner button{
+    flex:none;height:28px;padding:0 12px;border-radius:8px;border:1px solid #e2bf7a;
+    background:#fff;color:#8a5a00;font-size:12px;
+  }
+  .demo-banner button:hover{background:#fdf0d5}
+  html[data-theme="dark"] .demo-banner{background:#2a2010;border-color:#4a3714;color:#f0c46a}
+  html[data-theme="dark"] .demo-banner b{color:#f7d489}
+  html[data-theme="dark"] .demo-banner button{background:#3a2c14;border-color:#5a4419;color:#f0c46a}
+  .card-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}
+  .score{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+  .score-bar{width:44px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+  .score-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--ok))}
+  .card-actions{margin-left:auto;display:flex;gap:6px}
+  .card-actions button{
+    height:28px;padding:0 10px;border-radius:8px;font-size:12px;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--muted);transition:.13s;
+  }
+  .card-actions button:hover{color:var(--brand);border-color:var(--brand)}
+  .card-actions button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .card-actions button.primary:hover{background:var(--brand-2)}
+
+  .empty{
+    grid-column:1/-1;padding:56px 20px;text-align:center;color:var(--muted);
+    border:1px dashed var(--line);border-radius:14px;background:var(--panel);
+  }
+  .empty .big{font-size:30px;margin-bottom:8px;opacity:.5}
+
+  /* ---------- stats ---------- */
+  .stats-wrap{display:grid;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 4px;font-size:15px}
+  .panel .desc{margin:0 0 16px;font-size:12px;color:var(--muted)}
+  .bars{display:grid;gap:12px}
+  .bar-row{display:grid;grid-template-columns:70px 1fr 96px;gap:10px;align-items:center;font-size:12.5px}
+  .bar-row .name{font-weight:600}
+  .bar-track{height:22px;border-radius:7px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .5s ease}
+  .bar-row .val{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar-row .val b{color:var(--text)}
+  .mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .mini{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+  .mini .k{font-size:11.5px;color:var(--muted);margin-bottom:2px}
+  .mini .v{font-size:17px;font-weight:800;letter-spacing:-.3px}
+  .mini .v small{font-size:11px;font-weight:500;color:var(--muted);margin-left:3px}
+  .rank{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  .rank li{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .rank li:last-child{border-bottom:none}
+  .rank .no{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--panel-2);color:var(--muted);border:1px solid var(--line);flex:none}
+  .rank li:nth-child(1) .no{background:var(--price);color:#fff;border-color:var(--price)}
+  .rank li:nth-child(2) .no{background:#f97316;color:#fff;border-color:#f97316}
+  .rank li:nth-child(3) .no{background:var(--gold);color:#fff;border-color:var(--gold)}
+  .rank .rname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank .rsub{font-size:11px;color:var(--muted);margin-left:5px}
+  .rank .rval{font-weight:700;color:var(--price);font-variant-numeric:tabular-nums}
+
+  /* ---------- compare bar ---------- */
+  .compare-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(110%);
+    transition:transform .25s cubic-bezier(.2,.8,.2,1);
+    background:var(--panel);
+    background:color-mix(in srgb, var(--panel) 94%, transparent);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.1);
+  }
+  .compare-bar.show{transform:translateY(0)}
+  .compare-in{max-width:1300px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .compare-in .lbl{font-size:12.5px;color:var(--muted);font-weight:600}
+  .compare-items{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+  .citem{
+    display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:9px;padding:4px 5px 4px 10px;font-size:12px;max-width:200px;
+  }
+  .citem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .citem button{padding:1px 5px;border-radius:5px;color:var(--muted);font-size:13px}
+  .citem button:hover{background:var(--price);color:#fff}
+
+  /* ---------- modal ---------- */
+  .modal{
+    position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    padding:20px;background:rgba(8,20,17,.45);backdrop-filter:blur(3px);
+  }
+  .modal.show{display:flex}
+  .modal-card{
+    background:var(--panel);border-radius:18px;max-width:620px;width:100%;max-height:86vh;
+    overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35);border:1px solid var(--line);
+    animation:pop .18s ease;
+  }
+  @keyframes pop{from{transform:translateY(10px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+  .modal-head{
+    display:flex;align-items:flex-start;gap:10px;padding:18px 20px 12px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2;
+  }
+  .modal-head h3{margin:0;font-size:17px;letter-spacing:-.2px}
+  .modal-head .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .modal-head .x{margin-left:auto;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:18px;display:grid;place-items:center}
+  .modal-head .x:hover{background:var(--panel-2);color:var(--price)}
+  .modal-body{padding:16px 20px 20px}
+  .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:14px}
+  .kv div{background:var(--panel);padding:9px 12px}
+  .kv .k{font-size:11px;color:var(--muted)}
+  .kv .v{font-size:13.5px;font-weight:600;margin-top:1px}
+  .note{font-size:12px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.7}
+  .modal-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .modal-actions button{height:38px;padding:0 16px;border-radius:10px;font-size:13.5px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);transition:.15s}
+  .modal-actions button:hover{border-color:var(--brand);color:var(--brand)}
+  .modal-actions button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .modal-actions button.primary:hover{background:var(--brand-2);color:#fff}
+  .modal-actions a.btn-a{
+    height:38px;padding:0 16px;border-radius:10px;font-size:13.5px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--text);display:inline-flex;align-items:center;gap:4px;
+    text-decoration:none;transition:.15s;
+  }
+  .modal-actions a.btn-a:hover{border-color:var(--brand);color:var(--brand)}
+  .cmp-table{width:100%;border-collapse:collapse;font-size:13px}
+  .cmp-table th,.cmp-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .cmp-table th{font-size:11.5px;color:var(--muted);font-weight:600;width:74px}
+  .cmp-table td{font-weight:600}
+  .cmp-table td.best{color:var(--ok)}
+  .cmp-table tr:last-child td,.cmp-table tr:last-child th{border-bottom:none}
+
+  /* ---------- footer ---------- */
+  footer.foot{padding:22px 0 40px;color:var(--muted);font-size:11.5px;line-height:1.8;border-top:1px solid var(--line);margin-top:8px}
+  footer.foot b{color:var(--text)}
+
+  .mobile-filter-btn{display:none}
+
+  @media (max-width:920px){
+    .layout{grid-template-columns:1fr;gap:14px}
+    .filters{position:static;max-height:none}
+    .filters.hide{display:none}
+    .mobile-filter-btn{display:inline-flex}
+    .hero h1{font-size:22px}
+    .cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+    .bar-row{grid-template-columns:58px 1fr 78px;font-size:12px}
+  }
+  @media (max-width:520px){
+    .cards{grid-template-columns:1fr}
+    .hero{padding-top:18px}
+  }
+
+  /* ---- 静态回退（无 JS 环境自动显示；JS 运行后自动隐藏） ---- */
+  .js .static-fallback{display:none}
+  html:not(.js) header.top,
+  html:not(.js) .app,
+  html:not(.js) footer.foot,
+  html:not(.js) .compare-bar,
+  html:not(.js) .modal{display:none}
+  .static-fallback{max-width:1300px;margin:0 auto;padding:0 18px 60px}
+  .static-fallback h1{font-size:24px;margin:20px 0 6px;letter-spacing:-.4px}
+  .static-fallback .s-sub{color:var(--muted);font-size:13px;margin-bottom:6px}
+  .s-topnote{background:#fff7e6;border:1px solid #f0d49a;color:#8a5a00;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.65;margin:16px 0 0}
+  .s-topnote b{color:#7a4d00}
+  .s-stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px}
+  .s-stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:96px}
+  .s-stat b{font-size:17px;display:block;letter-spacing:-.2px}
+  .s-stat span{font-size:11px;color:var(--muted)}
+  .s-section{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+  .s-section h2{margin:0 0 4px;font-size:16px}
+  .s-section .d{font-size:12px;color:var(--muted);margin-bottom:12px}
+  .s-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .s-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel-2)}
+  .s-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .s-head b{font-size:14.5px}
+  .s-head .sub{font-size:11.5px;color:var(--muted)}
+  .s-price{margin-left:auto;color:var(--price);font-size:16px;font-weight:800;white-space:nowrap}
+  .s-meta{font-size:12px;color:var(--muted);margin:6px 0}
+  .s-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+  .s-tag{font-size:10.5px;padding:1px 6px;border-radius:5px;background:var(--brand-soft);color:var(--brand)}
+  .s-addr{font-size:11.5px;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .s-addr a{color:var(--brand);text-decoration:none}
+  .s-addr a:hover{text-decoration:underline}
+  .s-note{font-size:11px;color:var(--muted)}
+  .s-bars{display:grid;gap:9px;max-width:680px}
+  .s-bar{display:grid;grid-template-columns:76px 1fr 118px;gap:10px;align-items:center;font-size:12.5px}
+  .s-bar .t{height:16px;border-radius:5px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden}
+  .s-bar .f{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+  .s-bar .v{text-align:right;color:var(--muted)}
+  .s-bar .v b{color:var(--text)}
+  .s-rank{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-width:600px}
+  .s-rank li{display:flex;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line);align-items:center}
+  .s-rank .n{width:20px;height:20px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+  .s-rank .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .s-rank .rv{color:var(--price);font-weight:700;white-space:nowrap}
+  @media (max-width:640px){
+    .s-grid{grid-template-columns:1fr}
+    .s-bar{grid-template-columns:64px 1fr 96px;font-size:12px}
+  }
+
+</style>
+</head>
+<body>
+<div class="static-fallback" id="staticFallback">
+<div class="s-topnote">⚠️ <b>静态预览版</b>：本页内容无需脚本即可完整显示（94 套示例房源 + 行情）。筛选、搜索、收藏、对比、导入等交互功能请<b>运行同目录的「打开佛山租房助手.bat」。手机请部署到 HTTPS 网站后用 Safari 添加到主屏幕。数据为虚构示例，不含真实房东信息。</div>
+<h1>佛山便宜租房 · 信息助手</h1>
+<div class="s-sub">示例数据 · 94 套 · 覆盖禅城 / 南海 / 顺德 / 三水 / 高明 5 区 32 片区 · 双击用浏览器打开可交互筛选</div>
+<div class="s-stats">
+<div class="s-stat"><b>94 套</b><span>示例房源</span></div>
+<div class="s-stat"><b>¥320</b><span>全市最低月租</span></div>
+<div class="s-stat"><b>¥780</b><span>租金中位数</span></div>
+<div class="s-stat"><b>49 套</b><span>800 元以下</span></div>
+<div class="s-stat"><b>25.4</b><span>平均每㎡单价</span></div>
+</div>
+<div class="s-section"><h2>各区租金单价对比</h2><div class="d">单位租金越低，同样的钱能租到越大面积（元/㎡/月）</div>
+<div class="s-bars">
+<div class="s-bar"><span>禅城区</span><span class="t"><span class="f" style="width:100%"></span></span><span class="v"><b>29.4</b> 元/㎡ · 均租 ¥958</span></div>
+<div class="s-bar"><span>南海区</span><span class="t"><span class="f" style="width:90%"></span></span><span class="v"><b>26.3</b> 元/㎡ · 均租 ¥876</span></div>
+<div class="s-bar"><span>顺德区</span><span class="t"><span class="f" style="width:87%"></span></span><span class="v"><b>25.6</b> 元/㎡ · 均租 ¥893</span></div>
+<div class="s-bar"><span>三水区</span><span class="t"><span class="f" style="width:70%"></span></span><span class="v"><b>20.6</b> 元/㎡ · 均租 ¥691</span></div>
+<div class="s-bar"><span>高明区</span><span class="t"><span class="f" style="width:67%"></span></span><span class="v"><b>19.7</b> 元/㎡ · 均租 ¥676</span></div>
+</div></div>
+<div class="s-section"><h2>最省钱的片区 TOP 12</h2><div class="d">按该片区示例房源平均月租从低到高（片区样本 ≥ 2 套）</div>
+<ol class="s-rank">
+<li><span class="n">1</span><span class="rn">杨和 <span style="color:var(--muted);font-size:11px">高明区 · 2 套</span></span><span class="rv">¥445</span></li>
+<li><span class="n">2</span><span class="rn">乐平 <span style="color:var(--muted);font-size:11px">三水区 · 2 套</span></span><span class="rv">¥480</span></li>
+<li><span class="n">3</span><span class="rn">九江 <span style="color:var(--muted);font-size:11px">南海区 · 2 套</span></span><span class="rv">¥540</span></li>
+<li><span class="n">4</span><span class="rn">龙江 <span style="color:var(--muted);font-size:11px">顺德区 · 2 套</span></span><span class="rv">¥685</span></li>
+<li><span class="n">5</span><span class="rn">西南 <span style="color:var(--muted);font-size:11px">三水区 · 5 套</span></span><span class="rv">¥736</span></li>
+<li><span class="n">6</span><span class="rn">大沥 <span style="color:var(--muted);font-size:11px">南海区 · 5 套</span></span><span class="rv">¥748</span></li>
+<li><span class="n">7</span><span class="rn">狮山 <span style="color:var(--muted);font-size:11px">南海区 · 4 套</span></span><span class="rv">¥768</span></li>
+<li><span class="n">8</span><span class="rn">里水 <span style="color:var(--muted);font-size:11px">南海区 · 2 套</span></span><span class="rv">¥790</span></li>
+<li><span class="n">9</span><span class="rn">张槎 <span style="color:var(--muted);font-size:11px">禅城区 · 4 套</span></span><span class="rv">¥800</span></li>
+<li><span class="n">10</span><span class="rn">陈村 <span style="color:var(--muted);font-size:11px">顺德区 · 2 套</span></span><span class="rv">¥810</span></li>
+<li><span class="n">11</span><span class="rn">罗村 <span style="color:var(--muted);font-size:11px">南海区 · 2 套</span></span><span class="rv">¥825</span></li>
+<li><span class="n">12</span><span class="rn">西樵 <span style="color:var(--muted);font-size:11px">南海区 · 2 套</span></span><span class="rv">¥825</span></li>
+</ol></div>
+<div class="s-section"><h2>各区最低价房源</h2><div class="d">每区最便宜的一套（示例）</div>
+<div class="s-grid">
+<div class="s-card"><div class="s-head"><b>大富村</b><span class="sub">禅城区 · 张槎</span><span class="s-price">¥450<small style="font-weight:500;font-size:11px">/月</small></span></div><div class="s-meta">单间 · 14㎡ · 低楼层 · 西向</div><div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%A4%A7%E5%AF%8C%E6%9D%91&city=440604" target="_blank" rel="noopener">佛山市禅城区张槎街道大富村</a></div><div class="s-note">房东直租 · 联系方式待录入</div></div>
+<div class="s-card"><div class="s-head"><b>上东村</b><span class="sub">南海区 · 九江</span><span class="s-price">¥400<small style="font-weight:500;font-size:11px">/月</small></span></div><div class="s-meta">单间 · 13㎡ · 低楼层 · 南向</div><div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%8A%E4%B8%9C%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区九江镇上东村</a></div><div class="s-note">房东直租 · 联系方式待录入</div></div>
+<div class="s-card"><div class="s-head"><b>沙浦村</b><span class="sub">顺德区 · 均安</span><span class="s-price">¥400<small style="font-weight:500;font-size:11px">/月</small></span></div><div class="s-meta">单间 · 13㎡ · 低楼层 · 东向</div><div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B2%99%E6%B5%A6%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区均安镇沙浦村</a></div><div class="s-note">房东直租 · 联系方式待录入</div></div>
+<div class="s-card"><div class="s-head"><b>大塘村</b><span class="sub">三水区 · 大塘</span><span class="s-price">¥350<small style="font-weight:500;font-size:11px">/月</small></span></div><div class="s-meta">单间 · 12㎡ · 低楼层 · 南向</div><div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%A4%A7%E5%A1%98%E6%9D%91&city=440607" target="_blank" rel="noopener">佛山市三水区大塘镇大塘村</a></div><div class="s-note">房东直租 · 联系方式待录入</div></div>
+<div class="s-card"><div class="s-head"><b>更合村</b><span class="sub">高明区 · 更合</span><span class="s-price">¥320<small style="font-weight:500;font-size:11px">/月</small></span></div><div class="s-meta">单间 · 11㎡ · 低楼层 · 东向</div><div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%9B%B4%E5%90%88%E6%9D%91&city=440608" target="_blank" rel="noopener">佛山市高明区更合镇更合村</a></div><div class="s-note">房东直租 · 联系方式待录入</div></div>
+</div></div>
+<div class="s-section"><h2>房源清单（94 套，按区 · 租金升序）</h2><div class="d">卡片上方为小区与月租；点击地址跳高德地图。</div>
+<h3 style="margin:16px 0 10px;font-size:15px">禅城区（22 套）</h3>
+<div class="s-grid">
+<div class="s-card">
+<div class="s-head"><b>大富村</b><span class="sub">张槎 · 城中村 · 单间</span><span class="s-price">¥450<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">14㎡ · 低楼层 · 西向 · 距地铁 1.6km · 每㎡ 32.1 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%A4%A7%E5%AF%8C%E6%9D%91&city=440604" target="_blank" rel="noopener">佛山市禅城区张槎街道大富村</a></div>
+<div class="s-note">性价比 62 · 房东直租 · 编号 FS013 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>澜石黎涌村</b><span class="sub">石湾 · 城中村 · 单间</span><span class="s-price">¥480<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">15㎡ · 低楼层 · 东向 · 距地铁 1200m · 每㎡ 32.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%BE%9C%E7%9F%B3%E9%BB%8E%E6%B6%8C%E6%9D%91&city=440604" target="_blank" rel="noopener">佛山市禅城区石湾镇街道澜石黎涌村</a></div>
+<div class="s-note">性价比 65 · 房东直租 · 编号 FS005 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>福禄路</b><span class="sub">祖庙 · 城中村 · 单间</span><span class="s-price">¥500<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">15㎡ · 低楼层 · 西向 · 距地铁 600m · 每㎡ 33.3 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%A6%8F%E7%A6%84%E8%B7%AF&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道福禄路</a></div>
+<div class="s-note">性价比 74 · 房东直租 · 编号 FS021 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>紫南村</b><span class="sub">南庄 · 城中村 · 单间</span><span class="s-price">¥520<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">18㎡ · 中楼层 · 南向 · 距地铁 1400m · 每㎡ 28.9 元</div>
+<div class="s-tags"><span class="s-tag">独卫</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%B4%AB%E5%8D%97%E6%9D%91&city=440604" target="_blank" rel="noopener">佛山市禅城区南庄镇紫南村</a></div>
+<div class="s-note">性价比 63 · 房东直租 · 编号 FS014 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>东华里</b><span class="sub">祖庙 · 城中村 · 单间</span><span class="s-price">¥560<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">16㎡ · 低楼层 · 北向 · 距地铁 420m · 每㎡ 35.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%9C%E5%8D%8E%E9%87%8C&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道东华里</a></div>
+<div class="s-note">性价比 74 · 房东直租 · 编号 FS003 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>张槎村尾</b><span class="sub">张槎 · 城中村 · 1室0厅</span><span class="s-price">¥620<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">20㎡ · 中楼层 · 南向 · 距地铁 700m · 每㎡ 31.0 元</div>
+<div class="s-tags"><span class="s-tag">可短租</span><span class="s-tag">独立阳台</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%BC%A0%E6%A7%8E%E6%9D%91%E5%B0%BE&city=440604" target="_blank" rel="noopener">佛山市禅城区张槎街道张槎村尾</a></div>
+<div class="s-note">性价比 70 · 房东直租 · 编号 FS006 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>季华园</b><span class="sub">祖庙 · 合租 · 单间</span><span class="s-price">¥650<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">14㎡ · 中楼层 · 南向 · 距地铁 120m · 每㎡ 46.4 元</div>
+<div class="s-tags"><span class="s-tag">近地铁</span><span class="s-tag">押一付一</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%AD%A3%E5%8D%8E%E5%9B%AD&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道季华园</a></div>
+<div class="s-note">性价比 71 · 合租室友 · 编号 FS011 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>魁奇路</b><span class="sub">石湾 · 合租 · 单间</span><span class="s-price">¥700<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">12㎡ · 高楼层 · 南向 · 距地铁 300m · 每㎡ 58.3 元</div>
+<div class="s-tags"><span class="s-tag">近地铁</span><span class="s-tag">带家电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%AD%81%E5%A5%87%E8%B7%AF&city=440604" target="_blank" rel="noopener">佛山市禅城区石湾镇街道魁奇路</a></div>
+<div class="s-note">性价比 67 · 合租室友 · 编号 FS020 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>金鱼街小区</b><span class="sub">祖庙 · 整租 · 1室0厅</span><span class="s-price">¥750<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">25㎡ · 中楼层 · 东向 · 距地铁 500m · 每㎡ 30.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">独卫</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%87%91%E9%B1%BC%E8%A1%97%E5%B0%8F%E5%8C%BA&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道金鱼街小区</a></div>
+<div class="s-note">性价比 70 · 房东直租 · 编号 FS017 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>东方广场公寓</b><span class="sub">祖庙 · 公寓 · 单间</span><span class="s-price">¥780<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">22㎡ · 高楼层 · 东向 · 距地铁 180m · 每㎡ 35.5 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">带家电</span><span class="s-tag">可短租</span><span class="s-tag">独卫</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%9C%E6%96%B9%E5%B9%BF%E5%9C%BA%E5%85%AC%E5%AF%93&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道东方广场公寓</a></div>
+<div class="s-note">性价比 73 · 公寓管家 · 编号 FS002 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>莲塘村</b><span class="sub">张槎 · 整租 · 2室1厅</span><span class="s-price">¥880<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">52㎡ · 中楼层 · 南向 · 距地铁 1300m · 每㎡ 16.9 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%8E%B2%E5%A1%98%E6%9D%91&city=440604" target="_blank" rel="noopener">佛山市禅城区张槎街道莲塘村</a></div>
+<div class="s-note">性价比 60 · 房东直租 · 编号 FS019 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>汾江中路</b><span class="sub">石湾 · 整租 · 1室1厅</span><span class="s-price">¥900<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">35㎡ · 中楼层 · 东南向 · 距地铁 750m · 每㎡ 25.7 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">押一付一</span><span class="s-tag">独立阳台</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B1%BE%E6%B1%9F%E4%B8%AD%E8%B7%AF&city=440604" target="_blank" rel="noopener">佛山市禅城区石湾镇街道汾江中路</a></div>
+<div class="s-note">性价比 65 · 中介 · 编号 FS012 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>吉利村</b><span class="sub">南庄 · 整租 · 2室1厅</span><span class="s-price">¥980<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">58㎡ · 低楼层 · 南向 · 距地铁 1500m · 每㎡ 16.9 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%90%89%E5%88%A9%E6%9D%91&city=440604" target="_blank" rel="noopener">佛山市禅城区南庄镇吉利村</a></div>
+<div class="s-note">性价比 55 · 房东直租 · 编号 FS008 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>普君新城</b><span class="sub">祖庙 · 整租 · 1室1厅</span><span class="s-price">¥1,050<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">38㎡ · 中楼层 · 南向 · 距地铁 260m · 每㎡ 27.6 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">近地铁</span><span class="s-tag">带家电</span><span class="s-tag">拎包入住</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%99%AE%E5%90%9B%E6%96%B0%E5%9F%8E&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道普君新城</a></div>
+<div class="s-note">性价比 69 · 房东直租 · 编号 FS001 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>石湾公园</b><span class="sub">石湾 · 整租 · 2室1厅</span><span class="s-price">¥1,100<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">55㎡ · 低楼层 · 南向 · 距地铁 800m · 每㎡ 20.0 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%9F%B3%E6%B9%BE%E5%85%AC%E5%9B%AD&city=440604" target="_blank" rel="noopener">佛山市禅城区石湾镇街道石湾公园</a></div>
+<div class="s-note">性价比 59 · 房东直租 · 编号 FS016 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>同济路</b><span class="sub">祖庙 · 整租 · 2室1厅</span><span class="s-price">¥1,150<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">60㎡ · 中楼层 · 南北向 · 距地铁 600m · 每㎡ 19.2 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%90%8C%E6%B5%8E%E8%B7%AF&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道同济路</a></div>
+<div class="s-note">性价比 63 · 房东直租 · 编号 FS010 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>万科城</b><span class="sub">南庄 · 公寓 · 1室1厅</span><span class="s-price">¥1,150<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">38㎡ · 高楼层 · 南向 · 距地铁 1000m · 每㎡ 30.3 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">带家电</span><span class="s-tag">包物业</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%87%E7%A7%91%E5%9F%8E&city=440604" target="_blank" rel="noopener">佛山市禅城区南庄镇万科城</a></div>
+<div class="s-note">性价比 53 · 公寓管家 · 编号 FS018 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>朝安</b><span class="sub">祖庙 · 整租 · 1室1厅</span><span class="s-price">¥1,200<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">40㎡ · 高楼层 · 南向 · 距地铁 200m · 每㎡ 30.0 元</div>
+<div class="s-tags"><span class="s-tag">近地铁</span><span class="s-tag">有电梯</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%9C%9D%E5%AE%89&city=440604" target="_blank" rel="noopener">佛山市禅城区祖庙街道朝安</a></div>
+<div class="s-note">性价比 62 · 中介 · 编号 FS015 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>智慧新城</b><span class="sub">张槎 · 公寓 · 1室1厅</span><span class="s-price">¥1,250<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">42㎡ · 高楼层 · 南向 · 距地铁 350m · 每㎡ 29.8 元</div>
+<div class="s-tags"><span class="s-tag">近地铁</span><span class="s-tag">带家电</span><span class="s-tag">有电梯</span><span class="s-tag">拎包入住</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%99%BA%E6%85%A7%E6%96%B0%E5%9F%8E&city=440604" target="_blank" rel="noopener">佛山市禅城区张槎街道智慧新城</a></div>
+<div class="s-note">性价比 61 · 公寓管家 · 编号 FS007 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>榴苑小区</b><span class="sub">石湾 · 整租 · 2室1厅</span><span class="s-price">¥1,350<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">65㎡ · 中楼层 · 南向 · 距地铁 900m · 每㎡ 20.8 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">有电梯</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%A6%B4%E8%8B%91%E5%B0%8F%E5%8C%BA&city=440604" target="_blank" rel="noopener">佛山市禅城区石湾镇街道榴苑小区</a></div>
+<div class="s-note">性价比 54 · 房东直租 · 编号 FS004 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>绿岛湖壹号</b><span class="sub">南庄 · 整租 · 2室2厅</span><span class="s-price">¥1,750<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">78㎡ · 高楼层 · 南向 · 距地铁 1100m · 每㎡ 22.4 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">新装修</span><span class="s-tag">包物业</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%BB%BF%E5%B2%9B%E6%B9%96%E5%A3%B9%E5%8F%B7&city=440604" target="_blank" rel="noopener">佛山市禅城区南庄镇绿岛湖壹号</a></div>
+<div class="s-note">性价比 40 · 中介 · 编号 FS009 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>季华西保利</b><span class="sub">石湾 · 整租 · 3室1厅</span><span class="s-price">¥2,300<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">95㎡ · 高楼层 · 南向 · 距地铁 1200m · 每㎡ 24.2 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">新装修</span><span class="s-tag">包物业</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%AD%A3%E5%8D%8E%E8%A5%BF%E4%BF%9D%E5%88%A9&city=440604" target="_blank" rel="noopener">佛山市禅城区石湾镇街道季华西保利</a></div>
+<div class="s-note">性价比 26 · 房东直租 · 编号 FS022 · 联系方式待录入</div>
+</div>
+</div>
+<h3 style="margin:16px 0 10px;font-size:15px">南海区（26 套）</h3>
+<div class="s-grid">
+<div class="s-card">
+<div class="s-head"><b>上东村</b><span class="sub">九江 · 城中村 · 单间</span><span class="s-price">¥400<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">13㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 30.8 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%8A%E4%B8%9C%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区九江镇上东村</a></div>
+<div class="s-note">性价比 64 · 房东直租 · 编号 FS039 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>小塘村</b><span class="sub">狮山 · 城中村 · 单间</span><span class="s-price">¥420<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">14㎡ · 低楼层 · 东向 · 无地铁 · 每㎡ 30.0 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%B0%8F%E5%A1%98%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区狮山镇小塘村</a></div>
+<div class="s-note">性价比 64 · 房东直租 · 编号 FS034 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>沙涌村</b><span class="sub">里水 · 城中村 · 单间</span><span class="s-price">¥430<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">15㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 28.7 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B2%99%E6%B6%8C%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区里水镇沙涌村</a></div>
+<div class="s-note">性价比 64 · 房东直租 · 编号 FS043 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>横江村</b><span class="sub">丹灶 · 城中村 · 1室0厅</span><span class="s-price">¥450<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">16㎡ · 低楼层 · 东向 · 无地铁 · 每㎡ 28.1 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span><span class="s-tag">独卫</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%A8%AA%E6%B1%9F%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区丹灶镇横江村</a></div>
+<div class="s-note">性价比 66 · 房东直租 · 编号 FS041 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>雅瑶村</b><span class="sub">大沥 · 城中村 · 单间</span><span class="s-price">¥460<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">15㎡ · 中楼层 · 南向 · 距地铁 1400m · 每㎡ 30.7 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%9B%85%E7%91%B6%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区大沥镇雅瑶村</a></div>
+<div class="s-note">性价比 64 · 房东直租 · 编号 FS047 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>黄岐岐东村</b><span class="sub">大沥 · 城中村 · 单间</span><span class="s-price">¥480<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">15㎡ · 低楼层 · 南向 · 距地铁 900m · 每㎡ 32.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%BB%84%E5%B2%90%E5%B2%90%E4%B8%9C%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区大沥镇黄岐岐东村</a></div>
+<div class="s-note">性价比 71 · 房东直租 · 编号 FS029 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>叠滘村</b><span class="sub">桂城 · 城中村 · 单间</span><span class="s-price">¥520<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">16㎡ · 低楼层 · 东向 · 距地铁 800m · 每㎡ 32.5 元</div>
+<div class="s-tags"><span class="s-tag">可短租</span><span class="s-tag">民水民电</span><span class="s-tag">独卫</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%8F%A0%E6%BB%98%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区桂城街道叠滘村</a></div>
+<div class="s-note">性价比 71 · 房东直租 · 编号 FS025 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>大沥步行街</b><span class="sub">大沥 · 合租 · 单间</span><span class="s-price">¥550<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">12㎡ · 高楼层 · 南向 · 距地铁 500m · 每㎡ 45.8 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%A4%A7%E6%B2%A5%E6%AD%A5%E8%A1%8C%E8%A1%97&city=440605" target="_blank" rel="noopener">佛山市南海区大沥镇大沥步行街</a></div>
+<div class="s-note">性价比 66 · 合租室友 · 编号 FS031 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>东二新村</b><span class="sub">桂城 · 城中村 · 单间</span><span class="s-price">¥600<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">18㎡ · 中楼层 · 南向 · 距地铁 600m · 每㎡ 33.3 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%9C%E4%BA%8C%E6%96%B0%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区桂城街道东二新村</a></div>
+<div class="s-note">性价比 69 · 房东直租 · 编号 FS024 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>联和村</b><span class="sub">罗村 · 城中村 · 1室1厅</span><span class="s-price">¥650<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">25㎡ · 中楼层 · 南向 · 距地铁 1000m · 每㎡ 26.0 元</div>
+<div class="s-tags"><span class="s-tag">独卫</span><span class="s-tag">可短租</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%81%94%E5%92%8C%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区罗村街道联和村</a></div>
+<div class="s-note">性价比 68 · 房东直租 · 编号 FS035 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>沙头公寓</b><span class="sub">九江 · 公寓 · 1室1厅</span><span class="s-price">¥680<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">28㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 24.3 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B2%99%E5%A4%B4%E5%85%AC%E5%AF%93&city=440605" target="_blank" rel="noopener">佛山市南海区九江镇沙头公寓</a></div>
+<div class="s-note">性价比 60 · 公寓管家 · 编号 FS040 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>大学城公寓</b><span class="sub">狮山 · 公寓 · 1室0厅</span><span class="s-price">¥700<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">22㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 31.8 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">可短租</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%A4%A7%E5%AD%A6%E5%9F%8E%E5%85%AC%E5%AF%93&city=440605" target="_blank" rel="noopener">佛山市南海区狮山镇大学城公寓</a></div>
+<div class="s-note">性价比 58 · 公寓管家 · 编号 FS032 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>樵园小区</b><span class="sub">西樵 · 整租 · 1室1厅</span><span class="s-price">¥750<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">30㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 25.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%A8%B5%E5%9B%AD%E5%B0%8F%E5%8C%BA&city=440605" target="_blank" rel="noopener">佛山市南海区西樵镇樵园小区</a></div>
+<div class="s-note">性价比 57 · 房东直租 · 编号 FS038 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>盐步三眼桥</b><span class="sub">大沥 · 整租 · 1室1厅</span><span class="s-price">¥850<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">32㎡ · 中楼层 · 南向 · 距地铁 700m · 每㎡ 26.6 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%9B%90%E6%AD%A5%E4%B8%89%E7%9C%BC%E6%A1%A5&city=440605" target="_blank" rel="noopener">佛山市南海区大沥镇盐步三眼桥</a></div>
+<div class="s-note">性价比 64 · 中介 · 编号 FS030 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>松岗村</b><span class="sub">狮山 · 整租 · 2室1厅</span><span class="s-price">¥850<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">50㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 17.0 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%9D%BE%E5%B2%97%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区狮山镇松岗村</a></div>
+<div class="s-note">性价比 61 · 中介 · 编号 FS048 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>西樵山</b><span class="sub">西樵 · 整租 · 2室1厅</span><span class="s-price">¥900<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">62㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 14.5 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%A5%BF%E6%A8%B5%E5%B1%B1&city=440605" target="_blank" rel="noopener">佛山市南海区西樵镇西樵山</a></div>
+<div class="s-note">性价比 60 · 房东直租 · 编号 FS037 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>平洲玉器街公寓</b><span class="sub">桂城 · 公寓 · 1室1厅</span><span class="s-price">¥980<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">35㎡ · 中楼层 · 南向 · 距地铁 1100m · 每㎡ 28.0 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">带家电</span><span class="s-tag">有电梯</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%B9%B3%E6%B4%B2%E7%8E%89%E5%99%A8%E8%A1%97%E5%85%AC%E5%AF%93&city=440605" target="_blank" rel="noopener">佛山市南海区桂城街道平洲玉器街公寓</a></div>
+<div class="s-note">性价比 57 · 公寓管家 · 编号 FS026 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>罗村大道小区</b><span class="sub">罗村 · 整租 · 2室1厅</span><span class="s-price">¥1,000<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">56㎡ · 低楼层 · 南向 · 距地铁 1200m · 每㎡ 17.9 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%BD%97%E6%9D%91%E5%A4%A7%E9%81%93%E5%B0%8F%E5%8C%BA&city=440605" target="_blank" rel="noopener">佛山市南海区罗村街道罗村大道小区</a></div>
+<div class="s-note">性价比 58 · 中介 · 编号 FS036 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>平洲夏西村</b><span class="sub">桂城 · 整租 · 2室1厅</span><span class="s-price">¥1,050<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">55㎡ · 低楼层 · 南向 · 距地铁 1200m · 每㎡ 19.1 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%B9%B3%E6%B4%B2%E5%A4%8F%E8%A5%BF%E6%9D%91&city=440605" target="_blank" rel="noopener">佛山市南海区桂城街道平洲夏西村</a></div>
+<div class="s-note">性价比 56 · 中介 · 编号 FS027 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>狮山广场</b><span class="sub">狮山 · 整租 · 2室1厅</span><span class="s-price">¥1,100<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">58㎡ · 中楼层 · 南向 · 距地铁 1300m · 每㎡ 19.0 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">带家电</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%8B%AE%E5%B1%B1%E5%B9%BF%E5%9C%BA&city=440605" target="_blank" rel="noopener">佛山市南海区狮山镇狮山广场</a></div>
+<div class="s-note">性价比 56 · 中介 · 编号 FS033 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>里水新城</b><span class="sub">里水 · 整租 · 2室1厅</span><span class="s-price">¥1,150<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">60㎡ · 中楼层 · 南向 · 距地铁 1.8km · 每㎡ 19.2 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%87%8C%E6%B0%B4%E6%96%B0%E5%9F%8E&city=440605" target="_blank" rel="noopener">佛山市南海区里水镇里水新城</a></div>
+<div class="s-note">性价比 50 · 房东直租 · 编号 FS044 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>丹灶碧桂园</b><span class="sub">丹灶 · 整租 · 2室2厅</span><span class="s-price">¥1,200<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">75㎡ · 高楼层 · 南向 · 无地铁 · 每㎡ 16.0 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">带家电</span><span class="s-tag">包物业</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%B9%E7%81%B6%E7%A2%A7%E6%A1%82%E5%9B%AD&city=440605" target="_blank" rel="noopener">佛山市南海区丹灶镇丹灶碧桂园</a></div>
+<div class="s-note">性价比 52 · 中介 · 编号 FS042 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>南海万科广场</b><span class="sub">桂城 · 公寓 · 1室1厅</span><span class="s-price">¥1,350<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">40㎡ · 高楼层 · 南向 · 距地铁 300m · 每㎡ 33.8 元</div>
+<div class="s-tags"><span class="s-tag">近地铁</span><span class="s-tag">有电梯</span><span class="s-tag">拎包入住</span><span class="s-tag">包物业</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%8D%97%E6%B5%B7%E4%B8%87%E7%A7%91%E5%B9%BF%E5%9C%BA&city=440605" target="_blank" rel="noopener">佛山市南海区桂城街道南海万科广场</a></div>
+<div class="s-note">性价比 58 · 公寓管家 · 编号 FS045 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>九龙公园</b><span class="sub">大沥 · 整租 · 2室2厅</span><span class="s-price">¥1,400<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">72㎡ · 中楼层 · 南向 · 距地铁 1.6km · 每㎡ 19.4 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">采光好</span><span class="s-tag">包物业</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B9%9D%E9%BE%99%E5%85%AC%E5%9B%AD&city=440605" target="_blank" rel="noopener">佛山市南海区大沥镇九龙公园</a></div>
+<div class="s-note">性价比 45 · 房东直租 · 编号 FS028 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>千灯湖保利水城</b><span class="sub">桂城 · 整租 · 1室1厅</span><span class="s-price">¥1,450<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">45㎡ · 高楼层 · 南向 · 距地铁 150m · 每㎡ 32.2 元</div>
+<div class="s-tags"><span class="s-tag">近地铁</span><span class="s-tag">有电梯</span><span class="s-tag">带家电</span><span class="s-tag">拎包入住</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%8D%83%E7%81%AF%E6%B9%96%E4%BF%9D%E5%88%A9%E6%B0%B4%E5%9F%8E&city=440605" target="_blank" rel="noopener">佛山市南海区桂城街道千灯湖保利水城</a></div>
+<div class="s-note">性价比 58 · 房东直租 · 编号 FS023 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>怡翠花园</b><span class="sub">桂城 · 整租 · 3室2厅</span><span class="s-price">¥2,400<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">105㎡ · 高楼层 · 南向 · 距地铁 900m · 每㎡ 22.9 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">新装修</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%80%A1%E7%BF%A0%E8%8A%B1%E5%9B%AD&city=440605" target="_blank" rel="noopener">佛山市南海区桂城街道怡翠花园</a></div>
+<div class="s-note">性价比 25 · 房东直租 · 编号 FS046 · 联系方式待录入</div>
+</div>
+</div>
+<h3 style="margin:16px 0 10px;font-size:15px">顺德区（24 套）</h3>
+<div class="s-grid">
+<div class="s-card">
+<div class="s-head"><b>沙浦村</b><span class="sub">均安 · 城中村 · 单间</span><span class="s-price">¥400<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">13㎡ · 低楼层 · 东向 · 无地铁 · 每㎡ 30.8 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B2%99%E6%B5%A6%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区均安镇沙浦村</a></div>
+<div class="s-note">性价比 64 · 房东直租 · 编号 FS067 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>左滩村</b><span class="sub">龙江 · 城中村 · 单间</span><span class="s-price">¥420<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">14㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 30.0 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%B7%A6%E6%BB%A9%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区龙江镇左滩村</a></div>
+<div class="s-note">性价比 64 · 房东直租 · 编号 FS065 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>容里村</b><span class="sub">容桂 · 城中村 · 单间</span><span class="s-price">¥450<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">14㎡ · 低楼层 · 东向 · 无地铁 · 每㎡ 32.1 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">可短租</span><span class="s-tag">独卫</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%AE%B9%E9%87%8C%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区容桂街道容里村</a></div>
+<div class="s-note">性价比 64 · 房东直租 · 编号 FS054 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>林头村</b><span class="sub">北滘 · 城中村 · 单间</span><span class="s-price">¥480<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">15㎡ · 低楼层 · 南向 · 距地铁 1200m · 每㎡ 32.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%9E%97%E5%A4%B4%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区北滘镇林头村</a></div>
+<div class="s-note">性价比 65 · 房东直租 · 编号 FS058 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>葛岸村</b><span class="sub">乐从 · 合租 · 单间</span><span class="s-price">¥550<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">12㎡ · 中楼层 · 南向 · 距地铁 1400m · 每㎡ 45.8 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%91%9B%E5%B2%B8%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区乐从镇葛岸村</a></div>
+<div class="s-note">性价比 55 · 合租室友 · 编号 FS062 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>龙眼村</b><span class="sub">勒流 · 城中村 · 1室1厅</span><span class="s-price">¥580<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">22㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 26.4 元</div>
+<div class="s-tags"><span class="s-tag">独立阳台</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%BE%99%E7%9C%BC%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区勒流街道龙眼村</a></div>
+<div class="s-note">性价比 61 · 房东直租 · 编号 FS068 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>清晖园</b><span class="sub">大良 · 合租 · 单间</span><span class="s-price">¥600<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">13㎡ · 中楼层 · 南向 · 距地铁 800m · 每㎡ 46.2 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">押一付一</span><span class="s-tag">近地铁</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B8%85%E6%99%96%E5%9B%AD&city=440606" target="_blank" rel="noopener">佛山市顺德区大良街道清晖园</a></div>
+<div class="s-note">性价比 63 · 合租室友 · 编号 FS050 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>仙涌村</b><span class="sub">陈村 · 城中村 · 1室1厅</span><span class="s-price">¥620<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">24㎡ · 中楼层 · 南向 · 距地铁 1100m · 每㎡ 25.8 元</div>
+<div class="s-tags"><span class="s-tag">独卫</span><span class="s-tag">可短租</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%BB%99%E6%B6%8C%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区陈村镇仙涌村</a></div>
+<div class="s-note">性价比 68 · 房东直租 · 编号 FS060 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>振华路小区</b><span class="sub">容桂 · 整租 · 1室1厅</span><span class="s-price">¥720<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">30㎡ · 低楼层 · 南向 · 距地铁 1300m · 每㎡ 24.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%8C%AF%E5%8D%8E%E8%B7%AF%E5%B0%8F%E5%8C%BA&city=440606" target="_blank" rel="noopener">佛山市顺德区容桂街道振华路小区</a></div>
+<div class="s-note">性价比 61 · 房东直租 · 编号 FS053 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>新基路</b><span class="sub">大良 · 整租 · 1室1厅</span><span class="s-price">¥780<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">32㎡ · 中楼层 · 南向 · 距地铁 900m · 每㎡ 24.4 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%96%B0%E5%9F%BA%E8%B7%AF&city=440606" target="_blank" rel="noopener">佛山市顺德区大良街道新基路</a></div>
+<div class="s-note">性价比 67 · 房东直租 · 编号 FS049 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>吕地村</b><span class="sub">杏坛 · 整租 · 2室1厅</span><span class="s-price">¥800<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">50㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 16.0 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%90%95%E5%9C%B0%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区杏坛镇吕地村</a></div>
+<div class="s-note">性价比 60 · 中介 · 编号 FS069 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>乐从家具城</b><span class="sub">乐从 · 公寓 · 1室1厅</span><span class="s-price">¥850<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">30㎡ · 中楼层 · 南向 · 距地铁 1200m · 每㎡ 28.3 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B9%90%E4%BB%8E%E5%AE%B6%E5%85%B7%E5%9F%8E&city=440606" target="_blank" rel="noopener">佛山市顺德区乐从镇乐从家具城</a></div>
+<div class="s-note">性价比 57 · 公寓管家 · 编号 FS063 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>海尾村</b><span class="sub">容桂 · 整租 · 2室1厅</span><span class="s-price">¥880<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">52㎡ · 中楼层 · 南向 · 距地铁 1.6km · 每㎡ 16.9 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B5%B7%E5%B0%BE%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区容桂街道海尾村</a></div>
+<div class="s-note">性价比 58 · 房东直租 · 编号 FS056 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>美的总部公寓</b><span class="sub">北滘 · 公寓 · 1室0厅</span><span class="s-price">¥900<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">26㎡ · 高楼层 · 南向 · 距地铁 700m · 每㎡ 34.6 元</div>
+<div class="s-tags"><span class="s-tag">近地铁</span><span class="s-tag">有电梯</span><span class="s-tag">拎包入住</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%BE%8E%E7%9A%84%E6%80%BB%E9%83%A8%E5%85%AC%E5%AF%93&city=440606" target="_blank" rel="noopener">佛山市顺德区北滘镇美的总部公寓</a></div>
+<div class="s-note">性价比 61 · 公寓管家 · 编号 FS059 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>碧江村</b><span class="sub">北滘 · 整租 · 2室1厅</span><span class="s-price">¥900<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">55㎡ · 中楼层 · 南向 · 距地铁 1.7km · 每㎡ 16.4 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%A2%A7%E6%B1%9F%E6%9D%91&city=440606" target="_blank" rel="noopener">佛山市顺德区北滘镇碧江村</a></div>
+<div class="s-note">性价比 60 · 中介 · 编号 FS072 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>天佑城公寓</b><span class="sub">容桂 · 公寓 · 1室1厅</span><span class="s-price">¥950<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">34㎡ · 中楼层 · 南向 · 距地铁 1200m · 每㎡ 27.9 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">带家电</span><span class="s-tag">有电梯</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%A4%A9%E4%BD%91%E5%9F%8E%E5%85%AC%E5%AF%93&city=440606" target="_blank" rel="noopener">佛山市顺德区容桂街道天佑城公寓</a></div>
+<div class="s-note">性价比 57 · 公寓管家 · 编号 FS055 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>龙江豪庭</b><span class="sub">龙江 · 整租 · 2室1厅</span><span class="s-price">¥950<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">58㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 16.4 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%BE%99%E6%B1%9F%E8%B1%AA%E5%BA%AD&city=440606" target="_blank" rel="noopener">佛山市顺德区龙江镇龙江豪庭</a></div>
+<div class="s-note">性价比 56 · 中介 · 编号 FS066 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>陈村花卉世界</b><span class="sub">陈村 · 整租 · 2室1厅</span><span class="s-price">¥1,000<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">55㎡ · 低楼层 · 南向 · 距地铁 1300m · 每㎡ 18.2 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%99%88%E6%9D%91%E8%8A%B1%E5%8D%89%E4%B8%96%E7%95%8C&city=440606" target="_blank" rel="noopener">佛山市顺德区陈村镇陈村花卉世界</a></div>
+<div class="s-note">性价比 57 · 房东直租 · 编号 FS061 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>云路小区</b><span class="sub">大良 · 整租 · 2室1厅</span><span class="s-price">¥1,050<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">58㎡ · 中楼层 · 南向 · 距地铁 1100m · 每㎡ 18.1 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">采光好</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%BA%91%E8%B7%AF%E5%B0%8F%E5%8C%BA&city=440606" target="_blank" rel="noopener">佛山市顺德区大良街道云路小区</a></div>
+<div class="s-note">性价比 60 · 中介 · 编号 FS051 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>德胜广场</b><span class="sub">大良 · 整租 · 1室1厅</span><span class="s-price">¥1,100<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">38㎡ · 高楼层 · 南向 · 距地铁 700m · 每㎡ 28.9 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">近地铁</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%BE%B7%E8%83%9C%E5%B9%BF%E5%9C%BA&city=440606" target="_blank" rel="noopener">佛山市顺德区大良街道德胜广场</a></div>
+<div class="s-note">性价比 59 · 房东直租 · 编号 FS070 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>北滘公园</b><span class="sub">北滘 · 整租 · 2室1厅</span><span class="s-price">¥1,150<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">60㎡ · 中楼层 · 南向 · 距地铁 1000m · 每㎡ 19.2 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">带家电</span><span class="s-tag">近地铁</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%8C%97%E6%BB%98%E5%85%AC%E5%9B%AD&city=440606" target="_blank" rel="noopener">佛山市顺德区北滘镇北滘公园</a></div>
+<div class="s-note">性价比 58 · 中介 · 编号 FS057 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>乐从东平</b><span class="sub">乐从 · 整租 · 2室2厅</span><span class="s-price">¥1,300<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">72㎡ · 高楼层 · 南向 · 距地铁 900m · 每㎡ 18.1 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">包物业</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B9%90%E4%BB%8E%E4%B8%9C%E5%B9%B3&city=440606" target="_blank" rel="noopener">佛山市顺德区乐从镇乐从东平</a></div>
+<div class="s-note">性价比 56 · 房东直租 · 编号 FS064 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>容桂碧桂园</b><span class="sub">容桂 · 整租 · 3室2厅</span><span class="s-price">¥1,800<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">98㎡ · 高楼层 · 南向 · 距地铁 1500m · 每㎡ 18.4 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">包物业</span><span class="s-tag">新装修</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%AE%B9%E6%A1%82%E7%A2%A7%E6%A1%82%E5%9B%AD&city=440606" target="_blank" rel="noopener">佛山市顺德区容桂街道容桂碧桂园</a></div>
+<div class="s-note">性价比 35 · 房东直租 · 编号 FS071 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>顺德碧桂园</b><span class="sub">大良 · 整租 · 3室2厅</span><span class="s-price">¥2,200<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">110㎡ · 高楼层 · 南向 · 距地铁 1500m · 每㎡ 20.0 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">包物业</span><span class="s-tag">新装修</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%A1%BA%E5%BE%B7%E7%A2%A7%E6%A1%82%E5%9B%AD&city=440606" target="_blank" rel="noopener">佛山市顺德区大良街道顺德碧桂园</a></div>
+<div class="s-note">性价比 24 · 房东直租 · 编号 FS052 · 联系方式待录入</div>
+</div>
+</div>
+<h3 style="margin:16px 0 10px;font-size:15px">三水区（12 套）</h3>
+<div class="s-grid">
+<div class="s-card">
+<div class="s-head"><b>大塘村</b><span class="sub">大塘 · 城中村 · 单间</span><span class="s-price">¥350<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">12㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 29.2 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%A4%A7%E5%A1%98%E6%9D%91&city=440607" target="_blank" rel="noopener">佛山市三水区大塘镇大塘村</a></div>
+<div class="s-note">性价比 66 · 房东直租 · 编号 FS083 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>乐平村</b><span class="sub">乐平 · 城中村 · 单间</span><span class="s-price">¥360<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">12㎡ · 低楼层 · 东向 · 无地铁 · 每㎡ 30.0 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B9%90%E5%B9%B3%E6%9D%91&city=440607" target="_blank" rel="noopener">佛山市三水区乐平镇乐平村</a></div>
+<div class="s-note">性价比 65 · 房东直租 · 编号 FS079 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>沙头村</b><span class="sub">西南 · 城中村 · 单间</span><span class="s-price">¥380<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">13㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 29.2 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B2%99%E5%A4%B4%E6%9D%91&city=440607" target="_blank" rel="noopener">佛山市三水区西南街道沙头村</a></div>
+<div class="s-note">性价比 67 · 房东直租 · 编号 FS073 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>白坭村</b><span class="sub">白坭 · 城中村 · 1室1厅</span><span class="s-price">¥450<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">20㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 22.5 元</div>
+<div class="s-tags"><span class="s-tag">独卫</span><span class="s-tag">押一付一</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%99%BD%E5%9D%AD%E6%9D%91&city=440607" target="_blank" rel="noopener">佛山市三水区白坭镇白坭村</a></div>
+<div class="s-note">性价比 66 · 房东直租 · 编号 FS081 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>乐平工业园</b><span class="sub">乐平 · 整租 · 1室1厅</span><span class="s-price">¥600<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">28㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 21.4 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B9%90%E5%B9%B3%E5%B7%A5%E4%B8%9A%E5%9B%AD&city=440607" target="_blank" rel="noopener">佛山市三水区乐平镇乐平工业园</a></div>
+<div class="s-note">性价比 63 · 房东直租 · 编号 FS080 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>西南公园</b><span class="sub">西南 · 整租 · 1室1厅</span><span class="s-price">¥650<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">32㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 20.3 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%A5%BF%E5%8D%97%E5%85%AC%E5%9B%AD&city=440607" target="_blank" rel="noopener">佛山市三水区西南街道西南公园</a></div>
+<div class="s-note">性价比 62 · 房东直租 · 编号 FS074 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>芦苞古镇</b><span class="sub">芦苞 · 整租 · 2室1厅</span><span class="s-price">¥700<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">55㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 12.7 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%8A%A6%E8%8B%9E%E5%8F%A4%E9%95%87&city=440607" target="_blank" rel="noopener">佛山市三水区芦苞镇芦苞古镇</a></div>
+<div class="s-note">性价比 66 · 房东直租 · 编号 FS082 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>三水广场公寓</b><span class="sub">西南 · 公寓 · 1室1厅</span><span class="s-price">¥750<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">30㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 25.0 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">有电梯</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%89%E6%B0%B4%E5%B9%BF%E5%9C%BA%E5%85%AC%E5%AF%93&city=440607" target="_blank" rel="noopener">佛山市三水区西南街道三水广场公寓</a></div>
+<div class="s-note">性价比 60 · 公寓管家 · 编号 FS075 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>云东海大道</b><span class="sub">云东海 · 整租 · 2室1厅</span><span class="s-price">¥850<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">58㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 14.7 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%BA%91%E4%B8%9C%E6%B5%B7%E5%A4%A7%E9%81%93&city=440607" target="_blank" rel="noopener">佛山市三水区云东海街道云东海大道</a></div>
+<div class="s-note">性价比 59 · 房东直租 · 编号 FS077 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>健力宝北路</b><span class="sub">西南 · 整租 · 2室1厅</span><span class="s-price">¥900<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">60㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 15.0 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">采光好</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E5%81%A5%E5%8A%9B%E5%AE%9D%E5%8C%97%E8%B7%AF&city=440607" target="_blank" rel="noopener">佛山市三水区西南街道健力宝北路</a></div>
+<div class="s-note">性价比 60 · 中介 · 编号 FS084 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>恒福新里程</b><span class="sub">西南 · 整租 · 2室2厅</span><span class="s-price">¥1,000<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">72㎡ · 高楼层 · 南向 · 无地铁 · 每㎡ 13.9 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">包物业</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%81%92%E7%A6%8F%E6%96%B0%E9%87%8C%E7%A8%8B&city=440607" target="_blank" rel="noopener">佛山市三水区西南街道恒福新里程</a></div>
+<div class="s-note">性价比 58 · 房东直租 · 编号 FS076 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>碧云花园</b><span class="sub">云东海 · 整租 · 3室2厅</span><span class="s-price">¥1,300<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">100㎡ · 高楼层 · 南向 · 无地铁 · 每㎡ 13.0 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">新装修</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E7%A2%A7%E4%BA%91%E8%8A%B1%E5%9B%AD&city=440607" target="_blank" rel="noopener">佛山市三水区云东海街道碧云花园</a></div>
+<div class="s-note">性价比 50 · 中介 · 编号 FS078 · 联系方式待录入</div>
+</div>
+</div>
+<h3 style="margin:16px 0 10px;font-size:15px">高明区（10 套）</h3>
+<div class="s-grid">
+<div class="s-card">
+<div class="s-head"><b>更合村</b><span class="sub">更合 · 城中村 · 单间</span><span class="s-price">¥320<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">11㎡ · 低楼层 · 东向 · 无地铁 · 每㎡ 29.1 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%9B%B4%E5%90%88%E6%9D%91&city=440608" target="_blank" rel="noopener">佛山市高明区更合镇更合村</a></div>
+<div class="s-note">性价比 67 · 房东直租 · 编号 FS092 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>杨和村</b><span class="sub">杨和 · 城中村 · 单间</span><span class="s-price">¥340<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">12㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 28.3 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%9D%A8%E5%92%8C%E6%9D%91&city=440608" target="_blank" rel="noopener">佛山市高明区杨和镇杨和村</a></div>
+<div class="s-note">性价比 67 · 房东直租 · 编号 FS089 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>杨和公寓</b><span class="sub">杨和 · 整租 · 1室1厅</span><span class="s-price">¥550<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">26㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 21.2 元</div>
+<div class="s-tags"><span class="s-tag">独卫</span><span class="s-tag">可短租</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%9D%A8%E5%92%8C%E5%85%AC%E5%AF%93&city=440608" target="_blank" rel="noopener">佛山市高明区杨和镇杨和公寓</a></div>
+<div class="s-note">性价比 64 · 中介 · 编号 FS090 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>三洲小区</b><span class="sub">三洲 · 整租 · 1室1厅</span><span class="s-price">¥580<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">28㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 20.7 元</div>
+<div class="s-tags"><span class="s-tag">带家电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E4%B8%89%E6%B4%B2%E5%B0%8F%E5%8C%BA&city=440608" target="_blank" rel="noopener">佛山市高明区荷城街道三洲小区</a></div>
+<div class="s-note">性价比 64 · 中介 · 编号 FS093 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>文昌路</b><span class="sub">荷城 · 整租 · 1室1厅</span><span class="s-price">¥600<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">30㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 20.0 元</div>
+<div class="s-tags"><span class="s-tag">押一付一</span><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%96%87%E6%98%8C%E8%B7%AF&city=440608" target="_blank" rel="noopener">佛山市高明区荷城街道文昌路</a></div>
+<div class="s-note">性价比 66 · 房东直租 · 编号 FS085 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>明城老街</b><span class="sub">明城 · 整租 · 2室1厅</span><span class="s-price">¥650<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">52㎡ · 低楼层 · 南向 · 无地铁 · 每㎡ 12.5 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%98%8E%E5%9F%8E%E8%80%81%E8%A1%97&city=440608" target="_blank" rel="noopener">佛山市高明区明城镇明城老街</a></div>
+<div class="s-note">性价比 65 · 房东直租 · 编号 FS091 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>荷城广场公寓</b><span class="sub">荷城 · 公寓 · 1室1厅</span><span class="s-price">¥720<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">28㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 25.7 元</div>
+<div class="s-tags"><span class="s-tag">免中介费</span><span class="s-tag">有电梯</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%8D%B7%E5%9F%8E%E5%B9%BF%E5%9C%BA%E5%85%AC%E5%AF%93&city=440608" target="_blank" rel="noopener">佛山市高明区荷城街道荷城广场公寓</a></div>
+<div class="s-note">性价比 60 · 公寓管家 · 编号 FS086 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>沧江路小区</b><span class="sub">荷城 · 整租 · 2室1厅</span><span class="s-price">¥850<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">58㎡ · 中楼层 · 南向 · 无地铁 · 每㎡ 14.7 元</div>
+<div class="s-tags"><span class="s-tag">民水民电</span><span class="s-tag">采光好</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E6%B2%A7%E6%B1%9F%E8%B7%AF%E5%B0%8F%E5%8C%BA&city=440608" target="_blank" rel="noopener">佛山市高明区荷城街道沧江路小区</a></div>
+<div class="s-note">性价比 59 · 中介 · 编号 FS087 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>高明碧桂园</b><span class="sub">荷城 · 整租 · 2室2厅</span><span class="s-price">¥950<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">75㎡ · 高楼层 · 南向 · 无地铁 · 每㎡ 12.7 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">包物业</span><span class="s-tag">带家电</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E9%AB%98%E6%98%8E%E7%A2%A7%E6%A1%82%E5%9B%AD&city=440608" target="_blank" rel="noopener">佛山市高明区荷城街道高明碧桂园</a></div>
+<div class="s-note">性价比 59 · 房东直租 · 编号 FS094 · 联系方式待录入</div>
+</div>
+<div class="s-card">
+<div class="s-head"><b>西江新城</b><span class="sub">荷城 · 整租 · 3室2厅</span><span class="s-price">¥1,200<small style="font-weight:500;font-size:11px">/月</small></span></div>
+<div class="s-meta">95㎡ · 高楼层 · 南向 · 无地铁 · 每㎡ 12.6 元</div>
+<div class="s-tags"><span class="s-tag">有电梯</span><span class="s-tag">包物业</span><span class="s-tag">新装修</span></div>
+<div class="s-addr">📍 <a href="https://www.amap.com/search?query=%E8%A5%BF%E6%B1%9F%E6%96%B0%E5%9F%8E&city=440608" target="_blank" rel="noopener">佛山市高明区荷城街道西江新城</a></div>
+<div class="s-note">性价比 53 · 房东直租 · 编号 FS088 · 联系方式待录入</div>
+</div>
+</div>
+</div>
+<div class="s-sub" style="margin-top:18px">提示：本静态版随数据自动生成；换数据、导真实房源请用交互版（双击浏览器打开）。</div>
+</div>
+
+
+
+
+<header class="top">
+  <div class="app top-in">
+    <div class="brand">
+      <div class="logo">租</div>
+      <div>佛山便宜租房<small>FOSHAN RENT FINDER · 手机电脑通用版</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="importBtn" title="粘贴文本导入房源">📥 导入房源</button>
+      <button class="icon-btn" id="backupBtn" title="备份或恢复本机数据">💾 备份</button>
+      <button class="icon-btn" id="installBtn" title="安装到设备">📲 安装</button>
+      <input id="backupFile" type="file" accept="application/json,.json" hidden>
+      <button class="icon-btn" id="themeBtn" title="切换深色/浅色">🌙 深色</button>
+      <button class="icon-btn" id="aboutBtn" title="数据说明">ⓘ 说明</button>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <div class="demo-banner" id="demoBanner">
+    <span>⚠️ <b>示例数据</b>：这 94 套房源、租金与房源信息都是演示用的，<b>不含任何真实房东</b>。原来的电话 / 微信是虚构占位，已全部清空。
+      要看真实联系方式，请在房源详情里点「录入联系方式」，填你自己核实过的号码（只保存在本机浏览器）。</span>
+    <button id="bannerClose">知道了</button>
+  </div>
+
+  <section class="hero">
+    <h1>在佛山，找到<em>租金更低</em>的那一间</h1>
+    <p>按预算、片区、户型筛选 · 自动算性价比 · 收藏对比 · 片区行情一目了然</p>
+    <div class="hero-stats" id="heroStats"></div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab on" data-view="list" onclick="showView('list')">🏠 房源列表</button>
+    <button class="tab" data-view="stats" onclick="showView('stats')">📊 片区行情</button>
+    <button class="tab" data-view="fav" onclick="showView('fav')">♥ 我的收藏 <span class="badge" id="favBadge">0</span></button>
+    <button class="mobile-filter-btn btn-sm" id="filterToggle" style="margin-left:auto">⚙ 筛选</button>
+  </div>
+
+  <div class="layout">
+    <!-- ============ 筛选器 ============ -->
+    <aside class="filters" id="filters">
+      <div class="f-group">
+        <div class="f-label">搜索</div>
+        <div class="search">
+          <span class="ic">🔍</span>
+          <input id="q" type="search" placeholder="小区 / 片区 / 标签，如：千灯湖" autocomplete="off">
+          <button class="clr" id="qClear" style="display:none">✕</button>
+        </div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-label">行政区 <span class="hint">可多选</span></div>
+        <div class="chips" id="districtChips"></div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-label">月租预算</div>
+        <div class="chips" id="priceChips"></div>
+        <div class="price-inputs">
+          <input id="pMin" type="number" min="0" step="50" placeholder="最低">
+          <span>—</span>
+          <input id="pMax" type="number" min="0" step="50" placeholder="最高">
+        </div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-label">户型</div>
+        <div class="chips" id="layoutChips"></div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-label">出租方式</div>
+        <div class="chips" id="rentTypeChips"></div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-label">条件标签 <span class="hint">需同时满足</span></div>
+        <div class="chips" id="tagChips"></div>
+      </div>
+
+      <button class="btn-reset" id="resetBtn">↺ 清空全部筛选</button>
+    </aside>
+
+    <!-- ============ 结果区 ============ -->
+    <section>
+      <div class="toolbar" id="toolbar">
+        <span class="count">共找到 <b id="count">0</b> 套</span>
+        <span id="avgHint" class="count"></span>
+        <span class="spacer"></span>
+        <select class="sort" id="sort">
+          <option value="score">性价比优先</option>
+          <option value="priceAsc">租金 低 → 高</option>
+          <option value="priceDesc">租金 高 → 低</option>
+          <option value="unitAsc">每㎡单价 低 → 高</option>
+          <option value="sizeDesc">面积 大 → 小</option>
+          <option value="newest">最新发布</option>
+        </select>
+        <button class="btn-sm" id="exportBtn">⬇ 导出 CSV</button>
+      </div>
+
+      <div id="listWrap">
+        <div class="cards" id="cards"></div>
+      </div>
+
+      <div id="statsWrap" style="display:none" class="stats-wrap"></div>
+    </section>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="app">
+    <b>佛山便宜租房 · 信息助手</b>　单文件离线应用，双击即可使用，数据保存在本机浏览器。<br>
+    当前为<b>示例数据</b>（94 套房源，按佛山各片区真实租金水平构造），用于演示筛选与行情分析，不代表真实在租房源。<br>
+    实际签约前请务必核实：产权与房东身份、押付方式、水电燃气单价（民水民电 / 商水商电）、物业费与网费、是否可办居住证。<br>
+    提示：城中村单间月租普遍 350–650 元，地铁沿线公寓 700–1300 元，两房整租 900–1800 元。
+  </div>
+</footer>
+
+<!-- 对比条 -->
+<div class="compare-bar" id="compareBar">
+  <div class="compare-in">
+    <span class="lbl">对比清单</span>
+    <div class="compare-items" id="compareItems"></div>
+    <button class="btn-sm btn-primary" id="doCompare">开始对比</button>
+    <button class="btn-sm" id="clearCompare">清空</button>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal" id="modal">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script>
+document.documentElement.classList.add("js");
+/* =========================================================
+   0. 兼容性兜底 + 页面内错误提示（老内核/兼容模式也能跑）
+   ========================================================= */
+if (!String.prototype.padStart) {
+  String.prototype.padStart = function (len, pad) {
+    var s = String(this);
+    pad = pad === undefined ? " " : String(pad);
+    if (s.length >= len) return s;
+    var fill = "";
+    while (fill.length < len - s.length) fill += pad;
+    return fill.slice(0, len - s.length) + s;
+  };
+}
+if (!Array.prototype.find) {
+  Array.prototype.find = function (fn, thisArg) {
+    for (var i = 0; i < this.length; i++) {
+      if (fn.call(thisArg, this[i], i, this)) return this[i];
+    }
+    return undefined;
+  };
+}
+if (!Array.from) {
+  Array.from = function (obj) {
+    var out = [];
+    if (!obj) return out;
+    if (typeof obj.length === "number") {
+      for (var i = 0; i < obj.length; i++) out.push(obj[i]);
+    } else if (typeof obj.forEach === "function") {
+      obj.forEach(function (v) { out.push(v); });
+    }
+    return out;
+  };
+}
+if (window.Element && !Element.prototype.closest) {
+  Element.prototype.matches = Element.prototype.matches ||
+    Element.prototype.msMatchesSelector || Element.prototype.webkitMatchesSelector;
+  Element.prototype.closest = function (sel) {
+    var el = this;
+    while (el && el.nodeType === 1) {
+      if (el.matches && el.matches(sel)) return el;
+      el = el.parentElement || el.parentNode;
+    }
+    return null;
+  };
+}
+
+function showErrBanner(msg) {
+  var el = document.getElementById("errBanner");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "errBanner";
+    el.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;max-width:min(560px,90vw);" +
+      "background:#b91c1c;color:#fff;padding:11px 36px 11px 14px;border-radius:10px;font-size:12.5px;" +
+      "line-height:1.55;box-shadow:0 12px 34px rgba(0,0,0,.35);white-space:pre-wrap";
+    el.innerHTML = "<b>页面脚本出错</b><br><span id=\"errMsg\"></span>" +
+      "<button id=\"errClose\" style=\"position:absolute;right:4px;top:4px;color:#fff;font-size:15px;padding:3px 7px\">✕</button>";
+    document.body.appendChild(el);
+    document.getElementById("errClose").onclick = function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    };
+  }
+  document.getElementById("errMsg").textContent = msg;
+}
+window.addEventListener("error", function (e) {
+  showErrBanner((e && e.message ? e.message : "未知错误") +
+    (e && e.filename ? "\n" + e.filename.split("/").pop() + " 第 " + e.lineno + " 行" : ""));
+});
+
+/* =========================================================
+   1. 数据层：佛山 5 区 94 套示例房源
+   字段顺序：区 | 片区 | 小区 | 户型 | 出租方式 | 月租 | 面积㎡ | 楼层 | 朝向 | 距地铁m | 标签 | 发布天数 | 联系人|电话|微信
+   ========================================================= */
+const RAW = [
+["禅城区","祖庙","普君新城","1室1厅","整租",1050,38,"中楼层","南",260,"押一付一|近地铁|带家电|拎包入住",2,""],
+["禅城区","祖庙","东方广场公寓","单间","公寓",780,22,"高楼层","东",180,"免中介费|带家电|可短租|独卫",1,""],
+["禅城区","祖庙","东华里","单间","城中村",560,16,"低楼层","北",420,"押一付一|民水民电|可短租",5,""],
+["禅城区","石湾","榴苑小区","2室1厅","整租",1350,65,"中楼层","南",900,"带家电|有电梯|民水民电",3,""],
+["禅城区","石湾","澜石黎涌村","单间","城中村",480,15,"低楼层","东",1200,"押一付一|民水民电",8,""],
+["禅城区","张槎","张槎村尾","1室0厅","城中村",620,20,"中楼层","南",700,"可短租|独立阳台|采光好",4,""],
+["禅城区","张槎","智慧新城","1室1厅","公寓",1250,42,"高楼层","南",350,"近地铁|带家电|有电梯|拎包入住",2,""],
+["禅城区","南庄","吉利村","2室1厅","整租",980,58,"低楼层","南",1500,"民水民电|带家电",6,""],
+["禅城区","南庄","绿岛湖壹号","2室2厅","整租",1750,78,"高楼层","南",1100,"有电梯|新装修|包物业",1,""],
+["禅城区","祖庙","同济路","2室1厅","整租",1150,60,"中楼层","南北",600,"民水民电|带家电|采光好",7,""],
+["禅城区","祖庙","季华园","单间","合租",650,14,"中楼层","南",120,"近地铁|押一付一|带家电",2,""],
+["禅城区","石湾","汾江中路","1室1厅","整租",900,35,"中楼层","东南",750,"带家电|押一付一|独立阳台",9,""],
+["禅城区","张槎","大富村","单间","城中村",450,14,"低楼层","西",1600,"民水民电|押一付一",11,""],
+["禅城区","南庄","紫南村","单间","城中村",520,18,"中楼层","南",1400,"独卫|可短租",6,""],
+["禅城区","祖庙","朝安","1室1厅","整租",1200,40,"高楼层","南",200,"近地铁|有电梯|带家电",1,""],
+["禅城区","石湾","石湾公园","2室1厅","整租",1100,55,"低楼层","南",800,"民水民电|采光好",10,""],
+["禅城区","祖庙","金鱼街小区","1室0厅","整租",750,25,"中楼层","东",500,"押一付一|独卫|民水民电",5,""],
+["禅城区","南庄","万科城","1室1厅","公寓",1150,38,"高楼层","南",1000,"有电梯|带家电|包物业",3,""],
+["禅城区","张槎","莲塘村","2室1厅","整租",880,52,"中楼层","南",1300,"民水民电|押一付一",12,""],
+["禅城区","石湾","魁奇路","单间","合租",700,12,"高楼层","南",300,"近地铁|带家电|押一付一",4,""],
+["禅城区","祖庙","福禄路","单间","城中村",500,15,"低楼层","西",600,"押一付一|民水民电|可短租",4,""],
+["禅城区","石湾","季华西保利","3室1厅","整租",2300,95,"高楼层","南",1200,"有电梯|新装修|包物业|带家电",2,""],
+
+["南海区","桂城","千灯湖保利水城","1室1厅","整租",1450,45,"高楼层","南",150,"近地铁|有电梯|带家电|拎包入住",1,""],
+["南海区","桂城","东二新村","单间","城中村",600,18,"中楼层","南",600,"民水民电|押一付一",5,""],
+["南海区","桂城","叠滘村","单间","城中村",520,16,"低楼层","东",800,"可短租|民水民电|独卫",7,""],
+["南海区","桂城","平洲玉器街公寓","1室1厅","公寓",980,35,"中楼层","南",1100,"免中介费|带家电|有电梯",3,""],
+["南海区","桂城","平洲夏西村","2室1厅","整租",1050,55,"低楼层","南",1200,"民水民电|带家电",9,""],
+["南海区","大沥","九龙公园","2室2厅","整租",1400,72,"中楼层","南",1600,"有电梯|采光好|包物业",4,""],
+["南海区","大沥","黄岐岐东村","单间","城中村",480,15,"低楼层","南",900,"押一付一|民水民电|可短租",6,""],
+["南海区","大沥","盐步三眼桥","1室1厅","整租",850,32,"中楼层","南",700,"民水民电|带家电",8,""],
+["南海区","大沥","大沥步行街","单间","合租",550,12,"高楼层","南",500,"押一付一|带家电",2,""],
+["南海区","狮山","大学城公寓","1室0厅","公寓",700,22,"中楼层","南",0,"免中介费|可短租|带家电",3,""],
+["南海区","狮山","狮山广场","2室1厅","整租",1100,58,"中楼层","南",1300,"有电梯|带家电|民水民电",5,""],
+["南海区","狮山","小塘村","单间","城中村",420,14,"低楼层","东",0,"民水民电|押一付一",10,""],
+["南海区","罗村","联和村","1室1厅","城中村",650,25,"中楼层","南",1000,"独卫|可短租|民水民电",6,""],
+["南海区","罗村","罗村大道小区","2室1厅","整租",1000,56,"低楼层","南",1200,"带家电|采光好",7,""],
+["南海区","西樵","西樵山","2室1厅","整租",900,62,"中楼层","南",0,"民水民电|带家电|可短租",9,""],
+["南海区","西樵","樵园小区","1室1厅","整租",750,30,"低楼层","南",0,"押一付一|民水民电",12,""],
+["南海区","九江","上东村","单间","城中村",400,13,"低楼层","南",0,"民水民电|押一付一",8,""],
+["南海区","九江","沙头公寓","1室1厅","公寓",680,28,"中楼层","南",0,"免中介费|带家电",6,""],
+["南海区","丹灶","横江村","1室0厅","城中村",450,16,"低楼层","东",0,"押一付一|民水民电|独卫",11,""],
+["南海区","丹灶","丹灶碧桂园","2室2厅","整租",1200,75,"高楼层","南",0,"有电梯|带家电|包物业",4,""],
+["南海区","里水","沙涌村","单间","城中村",430,15,"低楼层","南",0,"民水民电|可短租",7,""],
+["南海区","里水","里水新城","2室1厅","整租",1150,60,"中楼层","南",1800,"有电梯|带家电",2,""],
+["南海区","桂城","南海万科广场","1室1厅","公寓",1350,40,"高楼层","南",300,"近地铁|有电梯|拎包入住|包物业",1,""],
+["南海区","桂城","怡翠花园","3室2厅","整租",2400,105,"高楼层","南",900,"有电梯|新装修|带家电",3,""],
+["南海区","大沥","雅瑶村","单间","城中村",460,15,"中楼层","南",1400,"押一付一|民水民电",5,""],
+["南海区","狮山","松岗村","2室1厅","整租",850,50,"低楼层","南",0,"民水民电|带家电|采光好",9,""],
+
+["顺德区","大良","新基路","1室1厅","整租",780,32,"中楼层","南",900,"押一付一|民水民电|带家电",4,""],
+["顺德区","大良","清晖园","单间","合租",600,13,"中楼层","南",800,"带家电|押一付一|近地铁",2,""],
+["顺德区","大良","云路小区","2室1厅","整租",1050,58,"中楼层","南",1100,"民水民电|采光好|带家电",6,""],
+["顺德区","大良","顺德碧桂园","3室2厅","整租",2200,110,"高楼层","南",1500,"有电梯|包物业|新装修",2,""],
+["顺德区","容桂","振华路小区","1室1厅","整租",720,30,"低楼层","南",1300,"押一付一|民水民电",8,""],
+["顺德区","容桂","容里村","单间","城中村",450,14,"低楼层","东",0,"民水民电|可短租|独卫",5,""],
+["顺德区","容桂","天佑城公寓","1室1厅","公寓",950,34,"中楼层","南",1200,"免中介费|带家电|有电梯",3,""],
+["顺德区","容桂","海尾村","2室1厅","整租",880,52,"中楼层","南",1600,"民水民电|带家电",10,""],
+["顺德区","北滘","北滘公园","2室1厅","整租",1150,60,"中楼层","南",1000,"有电梯|带家电|近地铁",4,""],
+["顺德区","北滘","林头村","单间","城中村",480,15,"低楼层","南",1200,"押一付一|民水民电",7,""],
+["顺德区","北滘","美的总部公寓","1室0厅","公寓",900,26,"高楼层","南",700,"近地铁|有电梯|拎包入住",1,""],
+["顺德区","陈村","仙涌村","1室1厅","城中村",620,24,"中楼层","南",1100,"独卫|可短租|民水民电",6,""],
+["顺德区","陈村","陈村花卉世界","2室1厅","整租",1000,55,"低楼层","南",1300,"带家电|采光好",9,""],
+["顺德区","乐从","葛岸村","单间","合租",550,12,"中楼层","南",1400,"押一付一|民水民电",3,""],
+["顺德区","乐从","乐从家具城","1室1厅","公寓",850,30,"中楼层","南",1200,"免中介费|带家电",5,""],
+["顺德区","乐从","乐从东平","2室2厅","整租",1300,72,"高楼层","南",900,"有电梯|包物业|带家电",2,""],
+["顺德区","龙江","左滩村","单间","城中村",420,14,"低楼层","南",0,"民水民电|押一付一",8,""],
+["顺德区","龙江","龙江豪庭","2室1厅","整租",950,58,"中楼层","南",0,"带家电|采光好",11,""],
+["顺德区","均安","沙浦村","单间","城中村",400,13,"低楼层","东",0,"押一付一|民水民电",10,""],
+["顺德区","勒流","龙眼村","1室1厅","城中村",580,22,"中楼层","南",0,"独立阳台|可短租",7,""],
+["顺德区","杏坛","吕地村","2室1厅","整租",800,50,"低楼层","南",0,"民水民电|带家电",12,""],
+["顺德区","大良","德胜广场","1室1厅","整租",1100,38,"高楼层","南",700,"有电梯|近地铁|带家电",2,""],
+["顺德区","容桂","容桂碧桂园","3室2厅","整租",1800,98,"高楼层","南",1500,"有电梯|包物业|新装修",4,""],
+["顺德区","北滘","碧江村","2室1厅","整租",900,55,"中楼层","南",1700,"民水民电|带家电|可短租",6,""],
+
+["三水区","西南","沙头村","单间","城中村",380,13,"低楼层","南",0,"押一付一|民水民电|可短租",6,""],
+["三水区","西南","西南公园","1室1厅","整租",650,32,"中楼层","南",0,"带家电|采光好",8,""],
+["三水区","西南","三水广场公寓","1室1厅","公寓",750,30,"中楼层","南",0,"免中介费|有电梯|带家电",3,""],
+["三水区","西南","恒福新里程","2室2厅","整租",1000,72,"高楼层","南",0,"有电梯|包物业|带家电",2,""],
+["三水区","云东海","云东海大道","2室1厅","整租",850,58,"中楼层","南",0,"民水民电|采光好",5,""],
+["三水区","云东海","碧云花园","3室2厅","整租",1300,100,"高楼层","南",0,"有电梯|新装修|带家电",1,""],
+["三水区","乐平","乐平村","单间","城中村",360,12,"低楼层","东",0,"民水民电|押一付一",9,""],
+["三水区","乐平","乐平工业园","1室1厅","整租",600,28,"中楼层","南",0,"民水民电|可短租",7,""],
+["三水区","白坭","白坭村","1室1厅","城中村",450,20,"中楼层","南",0,"独卫|押一付一",11,""],
+["三水区","芦苞","芦苞古镇","2室1厅","整租",700,55,"低楼层","南",0,"民水民电|带家电|可短租",10,""],
+["三水区","大塘","大塘村","单间","城中村",350,12,"低楼层","南",0,"押一付一|民水民电",12,""],
+["三水区","西南","健力宝北路","2室1厅","整租",900,60,"中楼层","南",0,"带家电|采光好|民水民电",4,""],
+
+["高明区","荷城","文昌路","1室1厅","整租",600,30,"中楼层","南",0,"押一付一|民水民电|带家电",7,""],
+["高明区","荷城","荷城广场公寓","1室1厅","公寓",720,28,"中楼层","南",0,"免中介费|有电梯|带家电",3,""],
+["高明区","荷城","沧江路小区","2室1厅","整租",850,58,"中楼层","南",0,"民水民电|采光好",6,""],
+["高明区","荷城","西江新城","3室2厅","整租",1200,95,"高楼层","南",0,"有电梯|包物业|新装修",2,""],
+["高明区","杨和","杨和村","单间","城中村",340,12,"低楼层","南",0,"押一付一|民水民电",10,""],
+["高明区","杨和","杨和公寓","1室1厅","整租",550,26,"中楼层","南",0,"独卫|可短租",8,""],
+["高明区","明城","明城老街","2室1厅","整租",650,52,"低楼层","南",0,"民水民电|带家电",12,""],
+["高明区","更合","更合村","单间","城中村",320,11,"低楼层","东",0,"押一付一|民水民电",13,""],
+["高明区","三洲","三洲小区","1室1厅","整租",580,28,"中楼层","南",0,"带家电|采光好",9,""],
+["高明区","荷城","高明碧桂园","2室2厅","整租",950,75,"高楼层","南",0,"有电梯|包物业|带家电",4,""]
+];
+
+function layoutGroup(l) {
+  if (l === "单间") return "单间";
+  if (String(l).indexOf("1室") === 0) return "一房";
+  if (String(l).indexOf("2室") === 0) return "两房";
+  return "三房及以上";
+}
+
+/* 把一行 13 字段数据加工成房源对象 */
+function makeListing(r, id) {
+  var c = String(r[12] || "").split("|");
+  return {
+    id: id,
+    district: r[0], zone: r[1], community: r[2], layout: r[3], rentType: r[4],
+    price: r[5], size: r[6], floor: r[7], orientation: r[8], metro: r[9],
+    tags: r[10] ? String(r[10]).split("|") : [], updated: r[11],
+    ppa: r[5] / r[6],
+    layoutGroup: layoutGroup(r[3]),
+    contact: { name: c[0] || "房东", phone: c[1] || "", wechat: c[2] || "" }
+  };
+}
+
+const LISTINGS = RAW.map(function (r, i) {
+  return makeListing(r, "FS" + String(i + 1).padStart(3, "0"));
+});
+
+/* 片区 → 镇/街道（用于拼地址与高德检索） */
+var STREET = {
+  "祖庙": "祖庙街道", "石湾": "石湾镇街道", "张槎": "张槎街道", "南庄": "南庄镇",
+  "桂城": "桂城街道", "大沥": "大沥镇", "狮山": "狮山镇", "罗村": "罗村街道",
+  "西樵": "西樵镇", "九江": "九江镇", "丹灶": "丹灶镇", "里水": "里水镇",
+  "大良": "大良街道", "容桂": "容桂街道", "北滘": "北滘镇", "陈村": "陈村镇",
+  "乐从": "乐从镇", "龙江": "龙江镇", "均安": "均安镇", "勒流": "勒流街道",
+  "杏坛": "杏坛镇",
+  "西南": "西南街道", "云东海": "云东海街道", "乐平": "乐平镇", "白坭": "白坭镇",
+  "芦苞": "芦苞镇", "大塘": "大塘镇",
+  "荷城": "荷城街道", "杨和": "杨和镇", "明城": "明城镇", "更合": "更合镇", "三洲": "荷城街道"
+};
+
+function addressOf(it) {
+  return "佛山市" + it.district + (STREET[it.zone] || it.zone) + it.community;
+}
+
+/* 高德链接：
+   1) 有精确坐标 → 打点（marker），点开就是那个点，可导航；
+   2) 没坐标 → 用 www.amap.com 搜索页（uri.amap.com/search 在电脑端会丢参数，只跳首页）。
+   搜索关键词用「小区名」，比整串地址匹配率高得多；city 用区级 adcode 缩小范围。 */
+var ADCODE = { "禅城区": "440604", "南海区": "440605", "顺德区": "440606", "三水区": "440607", "高明区": "440608" };
+
+/* 少数仍是「××旁 / ××老街」这类描述型名称，不是真实 POI，
+   搜索时退回「片区 + 区」，至少落到正确的那一片。 */
+var VAGUE_NAME = /(旁|沿线|周边|附近|地铁房|地铁口|山下|老街|老宅|老城)/;
+
+function amapKeyword(it) {
+  return VAGUE_NAME.test(it.community) ? (it.zone + " " + it.district) : it.community;
+}
+
+function amapURL(it) {
+  if (it.coord) {
+    return "https://uri.amap.com/marker?position=" + it.coord +
+      "&name=" + encodeURIComponent(it.community) +
+      "&src=fs-rent&coordinate=gaode&callnative=1";
+  }
+  return "https://www.amap.com/search?query=" + encodeURIComponent(amapKeyword(it)) +
+    "&city=" + (ADCODE[it.district] || "440600");
+}
+
+/* 房东角色：直租 / 中介 / 公寓管家 / 合租室友 */
+function roleOf(it) {
+  if (it.rentType === "公寓") return "公寓管家";
+  if (it.rentType === "合租") return "合租室友";
+  if (it.tags.indexOf("免中介费") >= 0 || it.rentType === "城中村") return "房东直租";
+  var n = parseInt(it.id.slice(2), 10);
+  return n % 3 === 0 ? "中介" : "房东直租";
+}
+
+function roleClass(role) {
+  if (role === "房东直租") return "own";
+  if (role === "公寓管家") return "apartment";
+  if (role === "合租室友") return "roommate";
+  return "agent";
+}
+
+/* ---------- 性价比打分（0-100）
+   月租越低越接近满分：300 元 → 1 分，2400 元 → 0 分
+   权重：月租 55% · 地铁 19% · 每㎡单价 14% · 配套标签 12%
+   ---------- */
+function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+var SCORE_RANK = {};
+
+function recomputeScores() {
+  LISTINGS.forEach(function (it) {
+    it.ppa = it.price / it.size;
+    it.layoutGroup = layoutGroup(it.layout);
+    var s1 = clamp01((2400 - it.price) / (2400 - 300));
+    var s2 = clamp01((45 - it.ppa) / (45 - 15));
+    var s3 = it.metro > 0 ? clamp01(1 - it.metro / 1500) : 0;
+    var s4 = clamp01(it.tags.length / 5);
+    it.score = Math.round(100 * (0.55 * s1 + 0.14 * s2 + 0.19 * s3 + 0.12 * s4));
+  });
+  SCORE_RANK = {};
+  LISTINGS.slice().sort(function (a, b) { return b.score - a.score || a.price - b.price; })
+    .forEach(function (it, i) { SCORE_RANK[it.id] = i + 1; });
+}
+
+/* 数据增删后统一重算派生字段 */
+function refreshDerived() {
+  LISTINGS.forEach(function (it) {
+    it.addr = addressOf(it);
+    it.role = roleOf(it);
+    it.amap = amapURL(it);
+  });
+  recomputeScores();
+}
+
+function scoreGrade(s) {
+  if (s >= 70) return "很划算";
+  if (s >= 55) return "性价比不错";
+  if (s >= 40) return "一般";
+  return "偏贵";
+}
+
+/* =========================================================
+   2. 工具
+   ========================================================= */
+var $ = function (s, el) { return (el || document).querySelector(s); };
+var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
+var fmt = function (n) { return Number(n).toLocaleString("zh-CN"); };
+var esc = function (s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+};
+var metroText = function (m) {
+  if (!m) return "无地铁";
+  if (m <= 1500) return "距地铁 " + m + "m";
+  return "距地铁 " + (m / 1000).toFixed(1) + "km";
+};
+var store = {
+  get: function (k, d) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
+  },
+  set: function (k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* file:// 下可能被禁用，忽略 */ }
+  }
+};
+
+/* =========================================================
+   3. 状态
+   ========================================================= */
+var state = {
+  view: "list",
+  q: "",
+  districts: [],
+  layouts: [],
+  rentTypes: [],
+  tags: [],
+  min: 0,
+  max: 999999,
+  preset: "all",
+  sort: "score"
+};
+var favs = new Set(store.get("fsr_favs", []));
+var compare = [];
+var contacts = {};
+var coords = {};
+
+var PRICE_PRESETS = [
+  { id: "all", label: "不限", min: 0, max: 999999 },
+  { id: "p1", label: "800 以下", min: 0, max: 800 },
+  { id: "p2", label: "800-1200", min: 800, max: 1200 },
+  { id: "p3", label: "1200-1800", min: 1200, max: 1800 },
+  { id: "p4", label: "1800-2500", min: 1800, max: 2500 },
+  { id: "p5", label: "2500 以上", min: 2500, max: 999999 }
+];
+
+/* =========================================================
+   4. 渲染：顶部统计 & 筛选器
+   ========================================================= */
+function renderHero() {
+  var prices = LISTINGS.map(function (x) { return x.price; }).sort(function (a, b) { return a - b; });
+  var mid = prices[Math.floor(prices.length / 2)];
+  var zones = {};
+  LISTINGS.forEach(function (x) { zones[x.zone] = 1; });
+  var under800 = LISTINGS.filter(function (x) { return x.price <= 800; }).length;
+  $("#heroStats").innerHTML =
+    chip(LISTINGS.length + " 套", "示例房源") +
+    chip("¥" + fmt(prices[0]), "全市最低月租", true) +
+    chip("¥" + fmt(mid), "租金中位数") +
+    chip(under800 + " 套", "800 元以下") +
+    chip(Object.keys(zones).length + " 个", "覆盖片区");
+}
+function chip(v, k, hot) {
+  return '<div class="stat-chip' + (hot ? " hot" : "") + '"><b>' + v + "</b><span>" + k + "</span></div>";
+}
+
+function unique(arr) {
+  var out = [], seen = {};
+  arr.forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } });
+  return out;
+}
+
+function renderFilters() {
+  // 行政区
+  var ds = unique(LISTINGS.map(function (x) { return x.district; }));
+  $("#districtChips").innerHTML = ds.map(function (d) {
+    var n = LISTINGS.filter(function (x) { return x.district === d; }).length;
+    return '<button class="chip' + (state.districts.indexOf(d) >= 0 ? " on" : "") +
+      '" data-district="' + esc(d) + '">' + esc(d) + '<span class="n">' + n + "</span></button>";
+  }).join("");
+
+  // 价格
+  $("#priceChips").innerHTML = PRICE_PRESETS.map(function (p) {
+    var n = LISTINGS.filter(function (x) { return x.price >= p.min && x.price <= p.max; }).length;
+    return '<button class="chip' + (state.preset === p.id ? " on" : "") +
+      '" data-preset="' + p.id + '">' + p.label + '<span class="n">' + n + "</span></button>";
+  }).join("");
+
+  // 户型
+  var layouts = ["单间", "一房", "两房", "三房及以上"];
+  $("#layoutChips").innerHTML = layouts.map(function (l) {
+    var n = LISTINGS.filter(function (x) { return x.layoutGroup === l; }).length;
+    return '<button class="chip' + (state.layouts.indexOf(l) >= 0 ? " on" : "") +
+      '" data-layout="' + l + '">' + l + '<span class="n">' + n + "</span></button>";
+  }).join("");
+
+  // 出租方式
+  var rts = ["整租", "合租", "公寓", "城中村"];
+  $("#rentTypeChips").innerHTML = rts.map(function (r) {
+    var n = LISTINGS.filter(function (x) { return x.rentType === r; }).length;
+    return '<button class="chip' + (state.rentTypes.indexOf(r) >= 0 ? " on" : "") +
+      '" data-renttype="' + r + '">' + r + '<span class="n">' + n + "</span></button>";
+  }).join("");
+
+  // 标签（按出现频次取前 10）
+  var freq = {};
+  LISTINGS.forEach(function (x) { x.tags.forEach(function (t) { freq[t] = (freq[t] || 0) + 1; }); });
+  var tags = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 10);
+  $("#tagChips").innerHTML = tags.map(function (t) {
+    return '<button class="chip' + (state.tags.indexOf(t) >= 0 ? " on" : "") +
+      '" data-tag="' + esc(t) + '">' + esc(t) + '<span class="n">' + freq[t] + "</span></button>";
+  }).join("");
+}
+
+/* =========================================================
+   5. 筛选 + 排序
+   ========================================================= */
+var SORTS = {
+  score: function (a, b) { return b.score - a.score || a.price - b.price; },
+  priceAsc: function (a, b) { return a.price - b.price; },
+  priceDesc: function (a, b) { return b.price - a.price; },
+  unitAsc: function (a, b) { return a.ppa - b.ppa; },
+  sizeDesc: function (a, b) { return b.size - a.size; },
+  newest: function (a, b) { return a.updated - b.updated || b.score - a.score; }
+};
+
+function applyFilters() {
+  var q = state.q.trim().toLowerCase();
+  var list = LISTINGS.filter(function (it) {
+    if (state.view === "fav" && !favs.has(it.id)) return false;
+    if (state.districts.length && state.districts.indexOf(it.district) < 0) return false;
+    if (state.layouts.length && state.layouts.indexOf(it.layoutGroup) < 0) return false;
+    if (state.rentTypes.length && state.rentTypes.indexOf(it.rentType) < 0) return false;
+    if (state.tags.length && !state.tags.every(function (t) { return it.tags.indexOf(t) >= 0; })) return false;
+    if (it.price < state.min || it.price > state.max) return false;
+    if (q) {
+      var hay = (it.community + " " + it.zone + " " + it.district + " " + it.layout + " " +
+        it.rentType + " " + it.tags.join(" ") + " " + it.addr + " " + it.contact.name).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  return list.sort(SORTS[state.sort] || SORTS.score);
+}
+
+/* =========================================================
+   6. 卡片渲染
+   ========================================================= */
+function cardHTML(it) {
+  var fav = favs.has(it.id);
+  var picked = compare.indexOf(it.id) >= 0;
+  return '<article class="card' + (picked ? " picked" : "") + '" data-id="' + it.id + '">' +
+    '<div class="card-top"><div style="min-width:0">' +
+      '<h3>' + esc(it.community) + "</h3>" +
+      '<p class="sub">' + esc(it.district) + " · " + esc(it.zone) + " · " + esc(it.rentType) + "</p>" +
+    "</div>" +
+    '<button class="fav' + (fav ? " on" : "") + '" data-act="fav" title="收藏">♥</button></div>' +
+    '<a class="addr" href="' + it.amap + '" target="_blank" rel="noopener" title="在高德地图中查看并导航">📍 ' + esc(it.addr) + " ↗</a>" +
+    '<div class="price-row"><span class="price">¥' + fmt(it.price) + "<small>/月</small></span>" +
+      '<span class="unit">' + it.ppa.toFixed(1) + " 元/㎡</span></div>" +
+    '<div class="meta"><span>' + esc(it.layout) + "</span><span>" + it.size + "㎡</span><span>" +
+      esc(it.floor) + "</span><span>" + esc(it.orientation) + "向</span><span>" + metroText(it.metro) + "</span></div>" +
+    '<div class="tags"><span class="role ' + roleClass(it.role) + '">' + esc(it.role) + "</span>" + it.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
+    '<div class="contact">' + ((it.contact.phone || it.contact.wechat)
+      ? '👤 <b>' + esc(it.contact.name || "房东") + "</b> " +
+        (it.contact.phone ? esc(it.contact.phone) : "") +
+        (it.contact.phone && it.contact.wechat ? " · " : "") +
+        (it.contact.wechat ? "微信 " + esc(it.contact.wechat) : "")
+      : '<span class="c-none">👤 联系方式待录入 · 点详情添加</span>') + "</div>" +
+    '<div class="card-foot"><span class="score" title="综合月租(55%)、地铁距离(19%)、每㎡单价(14%)、配套标签(12%)计算">性价比 ' + it.score +
+      '<span class="score-bar"><i style="width:' + it.score + '%"></i></span></span>' +
+      '<div class="card-actions"><button data-act="compare">' + (picked ? "已选" : "对比") + "</button>" +
+      '<button class="primary" data-act="detail">详情</button></div></div>' +
+  "</article>";
+}
+
+function renderList(items) {
+  $("#count").textContent = items.length;
+  var cards = $("#cards");
+  if (!items.length) {
+    cards.innerHTML = '<div class="empty"><div class="big">🔍</div>' +
+      (state.view === "fav"
+        ? "收藏夹还是空的，去房源列表点 ♥ 收藏几套吧。"
+        : "没有符合条件的房源，试试放宽预算或减少标签条件。") + "</div>";
+    $("#avgHint").textContent = "";
+    return;
+  }
+  var sum = items.reduce(function (a, b) { return a + b.price; }, 0);
+  var avg = Math.round(sum / items.length);
+  $("#avgHint").textContent = "· 平均月租 ¥" + fmt(avg);
+  cards.innerHTML = items.map(cardHTML).join("");
+}
+
+/* =========================================================
+   7. 片区行情
+   ========================================================= */
+function median(arr) {
+  var a = arr.slice().sort(function (x, y) { return x - y; });
+  var m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+}
+
+function renderStats() {
+  var wrap = $("#statsWrap");
+  var prices = LISTINGS.map(function (x) { return x.price; });
+  var ppas = LISTINGS.map(function (x) { return x.ppa; });
+
+  // 按行政区聚合
+  var byD = {};
+  LISTINGS.forEach(function (it) {
+    var g = byD[it.district] || (byD[it.district] = []);
+    g.push(it);
+  });
+  var distRows = Object.keys(byD).map(function (d) {
+    var arr = byD[d];
+    return {
+      name: d,
+      n: arr.length,
+      avg: Math.round(arr.reduce(function (a, b) { return a + b.price; }, 0) / arr.length),
+      ppa: arr.reduce(function (a, b) { return a + b.ppa; }, 0) / arr.length,
+      min: Math.min.apply(null, arr.map(function (x) { return x.price; }))
+    };
+  }).sort(function (a, b) { return a.ppa - b.ppa; });
+
+  var maxPpa = Math.max.apply(null, distRows.map(function (r) { return r.ppa; }));
+
+  // 片区按平均租金排序（房源数 >= 2）
+  var byZone = {};
+  LISTINGS.forEach(function (it) {
+    var g = byZone[it.zone] || (byZone[it.zone] = []);
+    g.push(it);
+  });
+  var zoneRows = Object.keys(byZone).map(function (z) {
+    var arr = byZone[z];
+    return {
+      zone: z,
+      district: arr[0].district,
+      n: arr.length,
+      avg: Math.round(arr.reduce(function (a, b) { return a + b.price; }, 0) / arr.length),
+      min: Math.min.apply(null, arr.map(function (x) { return x.price; }))
+    };
+  }).filter(function (r) { return r.n >= 2; })
+    .sort(function (a, b) { return a.avg - b.avg; });
+
+  wrap.innerHTML =
+    '<div class="panel"><h2>全市概览</h2><p class="desc">基于 ' + LISTINGS.length + ' 套示例房源统计</p>' +
+      '<div class="mini-grid">' +
+        mini("最低月租", "¥" + fmt(Math.min.apply(null, prices)), "全市单间/城中村") +
+        mini("租金中位数", "¥" + fmt(median(prices)), "一半房源低于此价") +
+        mini("平均每㎡单价", (ppas.reduce(function (a, b) { return a + b; }, 0) / ppas.length).toFixed(1), "元/㎡/月") +
+        mini("800 元以下房源", LISTINGS.filter(function (x) { return x.price <= 800; }).length, "套，可重点看") +
+      "</div></div>" +
+
+    '<div class="panel"><h2>各区租金单价对比</h2><p class="desc">单位租金越低，同样的钱能租到越大面积</p>' +
+      '<div class="bars">' + distRows.map(function (r) {
+        var w = Math.max(6, Math.round(r.ppa / maxPpa * 100));
+        return '<div class="bar-row"><span class="name">' + esc(r.name) + "</span>" +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + w + '%"></span></span>' +
+          '<span class="val"><b>' + r.ppa.toFixed(1) + "</b> 元/㎡ · 均租 ¥" + fmt(r.avg) + "</span></div>";
+      }).join("") + "</div></div>" +
+
+    '<div class="panel"><h2>最省钱的片区 TOP 12</h2><p class="desc">按该片区示例房源的平均月租从低到高排列（片区样本 ≥ 2 套）</p>' +
+      '<ol class="rank">' + zoneRows.slice(0, 12).map(function (r) {
+        return '<li><span class="no">' + (zoneRows.indexOf(r) + 1) + "</span>" +
+          '<span class="rname">' + esc(r.zone) + '<span class="rsub">' + esc(r.district) + " · " + r.n + " 套</span></span>" +
+          '<span class="rval">¥' + fmt(r.avg) + "</span></li>";
+      }).join("") + "</ol></div>" +
+
+    '<div class="panel"><h2>各区最低价房源</h2><p class="desc">每区最便宜的一套，适合预算优先</p>' +
+      '<div class="mini-grid">' + distRows.map(function (r) {
+        var cheapest = byD[r.name].slice().sort(function (a, b) { return a.price - b.price; })[0];
+        return '<div class="mini"><div class="k">' + esc(r.name) + "</div>" +
+          '<div class="v">¥' + fmt(cheapest.price) + '<small>/月</small></div>' +
+          '<div class="k" style="margin-top:4px">' + esc(cheapest.community) + " · " + cheapest.size + "㎡</div></div>";
+      }).join("") + "</div></div>";
+}
+
+function mini(k, v, sub) {
+  return '<div class="mini"><div class="k">' + k + '</div><div class="v">' + v + "</div>" +
+    (sub ? '<div class="k" style="margin-top:3px">' + sub + "</div>" : "") + "</div>";
+}
+
+/* =========================================================
+   8. 对比 & 详情弹窗
+   ========================================================= */
+function renderCompareBar() {
+  var bar = $("#compareBar");
+  if (!compare.length) { bar.classList.remove("show"); return; }
+  bar.classList.add("show");
+  $("#compareItems").innerHTML = compare.map(function (id) {
+    var it = LISTINGS.find(function (x) { return x.id === id; });
+    return '<span class="citem"><span>' + esc(it.community) + "</span>" +
+      '<button data-remove="' + id + '" title="移除">✕</button></span>';
+  }).join("");
+}
+
+function openCompare() {
+  if (!compare.length) return;
+  var items = compare.map(function (id) { return LISTINGS.find(function (x) { return x.id === id; }); });
+  var minPrice = Math.min.apply(null, items.map(function (x) { return x.price; }));
+  var minPpa = Math.min.apply(null, items.map(function (x) { return x.ppa; }));
+  var minMetro = Math.min.apply(null, items.map(function (x) { return x.metro > 0 ? x.metro : Infinity; }));
+  var maxScore = Math.max.apply(null, items.map(function (x) { return x.score; }));
+
+  var rows = [
+    ["月租", function (x) { return "<b>¥" + fmt(x.price) + "</b>"; }, function (x) { return x.price === minPrice; }],
+    ["面积", function (x) { return x.size + " ㎡"; }, null],
+    ["每㎡单价", function (x) { return x.ppa.toFixed(1) + " 元"; }, function (x) { return x.ppa === minPpa; }],
+    ["户型", function (x) { return esc(x.layout) + " / " + esc(x.rentType); }, null],
+    ["片区", function (x) { return esc(x.district) + " " + esc(x.zone); }, null],
+    ["楼层朝向", function (x) { return esc(x.floor) + " · " + esc(x.orientation) + "向"; }, null],
+    ["地铁", function (x) { return metroText(x.metro); }, function (x) { return x.metro > 0 && x.metro === minMetro; }],
+    ["性价比", function (x) { return x.score + " 分"; }, function (x) { return x.score === maxScore; }],
+    ["标签", function (x) { return x.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join(" "); }, null]
+  ];
+
+  var html = '<div class="modal-head"><div><h3>房源对比</h3><div class="sub">绿色为该行最优项</div></div>' +
+    '<button class="x" data-close>✕</button></div><div class="modal-body"><table class="cmp-table"><tbody>';
+  html += "<tr><th></th>" + items.map(function (x) { return "<td>" + esc(x.community) + "</td>"; }).join("") + "</tr>";
+  rows.forEach(function (row) {
+    html += "<tr><th>" + row[0] + "</th>" + items.map(function (x) {
+      var best = row[2] ? row[2](x) : false;
+      return '<td class="' + (best ? "best" : "") + '">' + row[1](x) + "</td>";
+    }).join("") + "</tr>";
+  });
+  html += "</tbody></table></div>";
+  showModal(html);
+}
+
+function openDetail(id) {
+  var it = LISTINGS.find(function (x) { return x.id === id; });
+  if (!it) return;
+  var fav = favs.has(it.id);
+  var html =
+    '<div class="modal-head"><div><h3>' + esc(it.community) + "</h3>" +
+      '<div class="sub">' + esc(it.district) + " · " + esc(it.zone) + " · 编号 " + it.id + "</div></div>" +
+      '<button class="x" data-close>✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="price-row" style="margin-top:0"><span class="price">¥' + fmt(it.price) +
+        "<small>/月</small></span><span class=\"unit\">" + it.ppa.toFixed(1) + " 元/㎡ · 性价比 " + it.score +
+        "（" + scoreGrade(it.score) + "）</span></div>" +
+      '<div class="kv">' +
+        kv("户型", it.layout) + kv("出租方式", it.rentType) +
+        kv("面积", it.size + " ㎡") + kv("楼层", it.floor) +
+        kv("朝向", it.orientation + "向") + kv("地铁", metroText(it.metro)) +
+        kv("押付参考", it.tags.indexOf("押一付一") >= 0 ? "押一付一" : "押二付一（可谈）") +
+        kv("性价比排名", "第 " + SCORE_RANK[it.id] + " 名 / 共 " + LISTINGS.length + " 套") +
+        kv("发布时间", it.updated + " 天前更新") +
+      "</div>" +
+      contactBox(it) +
+      '<a class="addr-big" href="' + it.amap + '" target="_blank" rel="noopener">' +
+        "📍 " + esc(it.addr) + "　·　在高德地图中导航 ↗</a>" +
+      '<div class="coord-line">' +
+        (it.coord
+          ? '<span class="coord-ok">🛰 已精确定位 ' + esc(it.coord) + "</span>" +
+            '<button data-editcoord="' + it.id + '">修改坐标</button>'
+          : "<span>地址只到小区级；录入坐标后，链接会精确打点</span>" +
+            '<button data-editcoord="' + it.id + '">📍 录入坐标</button>') +
+      "</div>" +
+      '<div class="tags" style="margin:12px 0 14px">' +
+        it.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
+      '<div class="note">💡 议价提示：' + advice(it) + "</div>" +
+      '<div class="modal-actions">' +
+        '<button class="primary" data-copy="' + it.id + '">📋 复制房源信息</button>' +
+        '<a class="btn-a" href="' + it.amap + '" target="_blank" rel="noopener">🧭 高德导航</a>' +
+        '<button data-favmodal="' + it.id + '">' + (fav ? "♥ 取消收藏" : "♡ 收藏") + "</button>" +
+        '<button data-cmp="' + it.id + '">' + (compare.indexOf(it.id) >= 0 ? "移出对比" : "加入对比") + "</button>" +
+      "</div>" +
+    "</div>";
+  showModal(html);
+}
+
+function kv(k, v) {
+  return '<div><div class="k">' + k + '</div><div class="v">' + esc(v) + "</div></div>";
+}
+
+/* 联系方式区：没录入时给出录入入口；录入后可直拨、复制微信号 */
+function contactBox(it) {
+  var has = !!(it.contact.phone || it.contact.wechat);
+  var h = '<div class="cbox">';
+  if (!has) {
+    h += '<div class="c-main">👤 联系方式待录入</div>' +
+      '<div class="c-tip">示例房源不含真实房东信息。填入你核实过的手机号 / 微信号后，这里会显示完整号码，可直接拨打、复制。</div>' +
+      '<button class="c-edit primary-btn" data-editcontact="' + it.id + '">✏️ 录入联系方式</button>';
+    return h + "</div>";
+  }
+  h += '<div class="c-main">👤 ' + esc(it.contact.name || "房东") + "（" + esc(it.role) + "）</div>" +
+    '<div class="c-lines">' +
+      (it.contact.phone
+        ? '<a class="c-phone" href="tel:' + esc(it.contact.phone) + '">📞 ' + esc(it.contact.phone) + " · 拨打</a>"
+        : '<span class="c-none">📞 未填电话</span>') +
+      (it.contact.wechat
+        ? '<button class="c-wx" data-copywx="' + it.id + '">💬 ' + esc(it.contact.wechat) + " · 复制微信号</button>"
+        : '<span class="c-none">💬 未填微信</span>') +
+    "</div>" +
+    '<button class="c-edit" data-editcontact="' + it.id + '">✏️ 修改</button>';
+  return h + "</div>";
+}
+
+function openContactEditor(id) {
+  var it = LISTINGS.find(function (x) { return x.id === id; });
+  if (!it) return;
+  showModal(
+    '<div class="modal-head"><div><h3>录入房东联系方式</h3>' +
+      '<div class="sub">' + esc(it.community) + " · " + it.id + " · 仅保存在本机浏览器</div></div>" +
+      '<button class="x" data-close>✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="note" style="margin-bottom:14px">示例数据没有真实房东。请填你自己核实过的联系方式，保存后可一键拨号、复制微信号。</div>' +
+      '<label class="fld"><span>联系人</span><input id="cName" type="text" value="' + esc(it.contact.name) + '" placeholder="如：陈先生 / 房东阿姨"></label>' +
+      '<label class="fld"><span>手机号</span><input id="cPhone" type="tel" inputmode="numeric" maxlength="11" value="' + esc(it.contact.phone) + '" placeholder="11 位手机号，可留空"></label>' +
+      '<label class="fld"><span>微信号</span><input id="cWechat" type="text" value="' + esc(it.contact.wechat) + '" placeholder="微信号或手机号，可留空"></label>' +
+      '<div class="modal-actions">' +
+        '<button class="primary" data-savecontact="' + it.id + '">保存联系方式</button>' +
+        '<button data-cancelcontact="' + it.id + '">取消</button>' +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function saveContact(id) {
+  var it = LISTINGS.find(function (x) { return x.id === id; });
+  if (!it) return;
+  var name = ($("#cName").value || "").trim();
+  var phone = ($("#cPhone").value || "").replace(/\D/g, "");
+  var wechat = ($("#cWechat").value || "").trim();
+  if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+    toast("手机号应为 11 位数字，例如 13800138000");
+    return;
+  }
+  if (!phone && !wechat) {
+    toast("电话和微信至少填一个");
+    return;
+  }
+  it.contact = { name: name || "房东", phone: phone, wechat: wechat };
+  contacts[id] = it.contact;
+  store.set("fsr_contacts", contacts);
+  openDetail(id);
+  render();
+  toast("已保存到本机");
+}
+
+function loadSavedContacts() {
+  contacts = store.get("fsr_contacts", {}) || {};
+}
+
+function loadSavedCoords() {
+  coords = store.get("fsr_coords", {}) || {};
+}
+
+/* 精确坐标录入：有了坐标，高德链接就变成精确打点 */
+function openCoordEditor(id) {
+  var it = LISTINGS.find(function (x) { return x.id === id; });
+  if (!it) return;
+  showModal(
+    '<div class="modal-head"><div><h3>录入精确坐标</h3>' +
+      '<div class="sub">' + esc(it.community) + " · " + esc(it.addr) + "</div></div>" +
+      '<button class="x" data-close>✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="note" style="margin-bottom:14px">' +
+        "<b>怎么拿到坐标：</b>手机打开高德 → 长按小区门口（或点小区）→ 详情里复制「坐标」；" +
+        "电脑打开 <b>amap.com</b> → 找到小区 → 右键「这是哪儿」→ 复制经纬度。<br>" +
+        "格式：<code>113.116,23.028</code>（经度在前，逗号分隔）。填了坐标后，地址链接会变成精确打点，点开就是那个位置。" +
+      "</div>" +
+      '<label class="fld"><span>经纬度</span><input id="cCoord" type="text" value="' + esc(it.coord || "") + '" placeholder="113.116,23.028"></label>' +
+      '<div class="modal-actions">' +
+        '<button class="primary" data-savecoord="' + it.id + '">保存坐标</button>' +
+        '<button data-clearcoord="' + it.id + '">清除坐标</button>' +
+        '<button data-cancelcoord="' + it.id + '">取消</button>' +
+      "</div>" +
+    "</div>"
+  );
+}
+
+function saveCoord(id) {
+  var it = LISTINGS.find(function (x) { return x.id === id; });
+  if (!it) return;
+  var v = ($("#cCoord").value || "").replace(/\s+/g, "");
+  if (v) {
+    var m = v.match(/^(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/);
+    if (!m) { toast("格式应为 经度,纬度，例如 113.116,23.028"); return; }
+    var lng = parseFloat(m[1]), lat = parseFloat(m[2]);
+    if (lng < 108 || lng > 118 || lat < 20 || lat > 26) { toast("这个坐标不在佛山范围，请检查"); return; }
+    it.coord = v;
+    coords[id] = v;
+  } else {
+    delete it.coord;
+    delete coords[id];
+  }
+  store.set("fsr_coords", coords);
+  it.amap = amapURL(it);
+  openDetail(id);
+  render();
+  toast(v ? "坐标已保存，链接已改为精确打点" : "已清除坐标");
+}
+
+function advice(it) {
+  if (it.rentType === "城中村") return "城中村房源常见「押一付一」，务必确认水 5–7 元/吨、电 1.2–1.5 元/度的价格，长期住建议谈民水民电。";
+  if (it.rentType === "公寓") return "公寓多为商水商电、物业费较高，签约前问清单价与网费，年付通常可再谈 5%–10%。";
+  if (it.rentType === "合租") return "合租重点确认：室友作息、公区清洁分工、押金退还方式、是否可短租转租。";
+  if (it.price > 1800) return "整租大户型建议淡季（春节后、毕业季前）看房，年付或半年付通常能谈下 100–200 元/月。";
+  return "整租老小区性价比高，看房时检查水压、墙体返潮、家电年限，可尝试以「长租」为由再谈 50–150 元/月。";
+}
+
+function showModal(html) {
+  $("#modalCard").innerHTML = html;
+  $("#modal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeModal() {
+  $("#modal").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+function copyText(text) {
+  var done = function () { toast("已复制到剪贴板"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+  } else { fallback(); }
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { toast("复制失败，请手动选择文字"); }
+    document.body.removeChild(ta);
+  }
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var el = $("#toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    el.style.cssText = "position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:200;" +
+      "background:#12211d;color:#fff;padding:9px 18px;border-radius:10px;font-size:13px;" +
+      "box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:.2s;pointer-events:none";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = "1";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.style.opacity = "0"; }, 1800);
+}
+
+/* =========================================================
+   9. 导出 CSV
+   ========================================================= */
+function exportCSV() {
+  var items = applyFilters();
+  if (!items.length) { toast("当前没有可导出的房源"); return; }
+  var head = ["编号", "行政区", "片区", "小区", "户型", "出租方式", "月租(元)", "面积(㎡)", "单价(元/㎡)", "楼层", "朝向", "地铁", "标签", "联系人", "电话", "微信", "地址", "性价比", "发布天数"];
+  var lines = [head.join(",")];
+  items.forEach(function (x) {
+    var row = [x.id, x.district, x.zone, x.community, x.layout, x.rentType, x.price, x.size,
+      x.ppa.toFixed(1), x.floor, x.orientation, metroText(x.metro), x.tags.join("/"),
+      x.contact.name, x.contact.phone, x.contact.wechat, x.addr, x.score, x.updated];
+    lines.push(row.map(function (v) {
+      var s = String(v);
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }).join(","));
+  });
+  var d = new Date();
+  var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "佛山租房_筛选结果_" + stamp + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  toast("已导出 " + items.length + " 条房源");
+}
+
+/* =========================================================
+   10. 主渲染
+   ========================================================= */
+function render() { showView(state.view); }
+
+function showView(name) {
+  state.view = name;
+  // 标签高亮：不用 classList.toggle(name, force)，老内核会忽略第二个参数
+  $$(".tab").forEach(function (b) {
+    if (b.dataset.view === name) b.classList.add("on"); else b.classList.remove("on");
+  });
+
+  var isStats = name === "stats";
+  $("#listWrap").style.display = isStats ? "none" : "";
+  $("#toolbar").style.display = isStats ? "none" : "";
+  var sw = $("#statsWrap");
+  sw.style.display = isStats ? "" : "none";
+  if (isStats) {
+    try {
+      renderStats();
+    } catch (err) {
+      sw.innerHTML = '<div class="panel"><h2>片区行情没能渲染出来</h2>' +
+        '<p class="desc">把下面这段信息发给我，就能定位问题</p>' +
+        '<div class="note">' + esc(err && err.message ? err.message : String(err)) + "</div></div>";
+    }
+    return;
+  }
+  renderList(applyFilters());
+  $("#favBadge").textContent = favs.size;
+  renderCompareBar();
+}
+
+/* =========================================================
+   11. 事件绑定
+   ========================================================= */
+function toggleIn(arr, v) {
+  var i = arr.indexOf(v);
+  if (i >= 0) arr.splice(i, 1); else arr.push(v);
+  return arr;
+}
+
+function syncPriceInputs() {
+  $("#pMin").value = state.min > 0 ? state.min : "";
+  $("#pMax").value = state.max < 999999 ? state.max : "";
+}
+
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  var chipEl;
+
+  if (t.closest("[data-close]")) { closeModal(); return; }
+  if (t.id === "modal") { closeModal(); return; }
+
+  // 行政区
+  chipEl = t.closest("[data-district]");
+  if (chipEl) { toggleIn(state.districts, chipEl.dataset.district); renderFilters(); render(); return; }
+
+  // 价格预设
+  chipEl = t.closest("[data-preset]");
+  if (chipEl) {
+    var p = PRICE_PRESETS.find(function (x) { return x.id === chipEl.dataset.preset; });
+    state.preset = p.id; state.min = p.min; state.max = p.max;
+    syncPriceInputs(); renderFilters(); render(); return;
+  }
+
+  // 户型
+  chipEl = t.closest("[data-layout]");
+  if (chipEl) { toggleIn(state.layouts, chipEl.dataset.layout); renderFilters(); render(); return; }
+
+  // 出租方式
+  chipEl = t.closest("[data-renttype]");
+  if (chipEl) { toggleIn(state.rentTypes, chipEl.dataset.renttype); renderFilters(); render(); return; }
+
+  // 标签
+  chipEl = t.closest("[data-tag]");
+  if (chipEl) { toggleIn(state.tags, chipEl.dataset.tag); renderFilters(); render(); return; }
+
+  // 标签页（按钮上已挂 onclick，这里作为兜底）
+  var tab = t.closest(".tab");
+  if (tab) { showView(tab.dataset.view); return; }
+
+  // 导入预览：删除某行
+  var dli = t.closest("[data-delimp]");
+  if (dli) {
+    pendingRows.splice(parseInt(dli.dataset.delimp, 10), 1);
+    renderPreview();
+    return;
+  }
+
+  // 坐标：录入 / 保存 / 清除
+  var ecd = t.closest("[data-editcoord]");
+  if (ecd) { openCoordEditor(ecd.dataset.editcoord); return; }
+  var scd = t.closest("[data-savecoord]");
+  if (scd) { saveCoord(scd.dataset.savecoord); return; }
+  var ccd = t.closest("[data-clearcoord]");
+  if (ccd) {
+    var cidc = ccd.dataset.clearcoord;
+    var cit = LISTINGS.find(function (x) { return x.id === cidc; });
+    delete coords[cidc];
+    store.set("fsr_coords", coords);
+    if (cit) { delete cit.coord; cit.amap = amapURL(cit); }
+    openDetail(cidc); render(); toast("已清除坐标");
+    return;
+  }
+  var cnc = t.closest("[data-cancelcoord]");
+  if (cnc) { openDetail(cnc.dataset.cancelcoord); return; }
+
+  // 联系方式：录入 / 保存 / 复制微信
+  var ec = t.closest("[data-editcontact]");
+  if (ec) { openContactEditor(ec.dataset.editcontact); return; }
+  var sc = t.closest("[data-savecontact]");
+  if (sc) { saveContact(sc.dataset.savecontact); return; }
+  var ccl = t.closest("[data-cancelcontact]");
+  if (ccl) { openDetail(ccl.dataset.cancelcontact); return; }
+  var cw = t.closest("[data-copywx]");
+  if (cw) {
+    var wxIt = LISTINGS.find(function (x) { return x.id === cw.dataset.copywx; });
+    if (wxIt) copyText(wxIt.contact.wechat);
+    return;
+  }
+
+  // 卡片操作
+  var act = t.closest("[data-act]");
+  if (act) {
+    var card = act.closest(".card");
+    var id = card.dataset.id;
+    if (act.dataset.act === "fav") {
+      if (favs.has(id)) favs.delete(id); else favs.add(id);
+      store.set("fsr_favs", Array.from(favs));
+      render();
+      return;
+    }
+    if (act.dataset.act === "compare") {
+      if (compare.indexOf(id) >= 0) compare = compare.filter(function (x) { return x !== id; });
+      else if (compare.length >= 3) { toast("最多同时对比 3 套"); return; }
+      else compare.push(id);
+      render();
+      return;
+    }
+    if (act.dataset.act === "detail") { openDetail(id); return; }
+  }
+
+  // 对比条
+  var rm = t.closest("[data-remove]");
+  if (rm) {
+    compare = compare.filter(function (x) { return x !== rm.dataset.remove; });
+    render();
+    return;
+  }
+
+  // 弹窗内操作
+  var cm = t.closest("[data-cmp]");
+  if (cm) {
+    var cid = cm.dataset.cmp;
+    if (compare.indexOf(cid) >= 0) compare = compare.filter(function (x) { return x !== cid; });
+    else if (compare.length < 3) compare.push(cid);
+    openDetail(cid);
+    render();
+    return;
+  }
+  var fm = t.closest("[data-favmodal]");
+  if (fm) {
+    var fid = fm.dataset.favmodal;
+    if (favs.has(fid)) favs.delete(fid); else favs.add(fid);
+    store.set("fsr_favs", Array.from(favs));
+    openDetail(fid);
+    render();
+    return;
+  }
+  var cp = t.closest("[data-copy]");
+  if (cp) {
+    var it = LISTINGS.find(function (x) { return x.id === cp.dataset.copy; });
+    copyText("【佛山租房】" + it.community + "｜" + it.district + it.zone + "｜" + it.layout + " " +
+      it.size + "㎡｜¥" + it.price + "/月｜" + it.floor + it.orientation + "向｜" +
+      metroText(it.metro) + "｜" + it.tags.join("、") + "\n" +
+      "地址：" + it.addr + "\n" +
+      ((it.contact.phone || it.contact.wechat)
+        ? "房东：" + (it.contact.name || "房东") + "（" + it.role + "）" +
+          (it.contact.phone ? " 电话 " + it.contact.phone : "") +
+          (it.contact.wechat ? " 微信 " + it.contact.wechat : "") + "\n"
+        : "联系方式：未录入\n") +
+      "导航：" + it.amap + "\n" + "编号 " + it.id);
+    return;
+  }
+});
+
+$("#doCompare").addEventListener("click", openCompare);
+$("#clearCompare").addEventListener("click", function () { compare = []; render(); });
+$("#importBtn").addEventListener("click", openImport);
+
+$("#sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
+$("#exportBtn").addEventListener("click", exportCSV);
+
+var qEl = $("#q");
+qEl.addEventListener("input", function () {
+  state.q = qEl.value;
+  $("#qClear").style.display = qEl.value ? "" : "none";
+  render();
+});
+$("#qClear").addEventListener("click", function () {
+  qEl.value = ""; state.q = ""; $("#qClear").style.display = "none"; render();
+});
+
+function onPriceInput() {
+  var a = parseInt($("#pMin").value, 10);
+  var b = parseInt($("#pMax").value, 10);
+  state.min = isNaN(a) ? 0 : Math.max(0, a);
+  state.max = isNaN(b) ? 999999 : Math.max(0, b);
+  if (state.max && state.min > state.max) { var t = state.min; state.min = state.max; state.max = t; }
+  state.preset = "custom";
+  renderFilters(); render();
+}
+$("#pMin").addEventListener("change", onPriceInput);
+$("#pMax").addEventListener("change", onPriceInput);
+
+$("#resetBtn").addEventListener("click", function () {
+  state.districts = []; state.layouts = []; state.rentTypes = []; state.tags = [];
+  state.min = 0; state.max = 999999; state.preset = "all"; state.q = ""; state.sort = "score";
+  qEl.value = ""; $("#qClear").style.display = "none";
+  $("#sort").value = "score";
+  syncPriceInputs(); renderFilters(); render();
+  toast("已清空筛选");
+});
+
+$("#filterToggle").addEventListener("click", function () {
+  $("#filters").classList.toggle("hide");
+});
+
+// 主题
+var themeBtn = $("#themeBtn");
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === "dark" ? "☀ 浅色" : "🌙 深色";
+  store.set("fsr_theme", t);
+}
+themeBtn.addEventListener("click", function () {
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});
+applyTheme(store.get("fsr_theme", "light"));
+
+// 示例数据提示条
+var demoBanner = $("#demoBanner");
+if (demoBanner && store.get("fsr_banner_hide", false)) demoBanner.style.display = "none";
+$("#bannerClose").addEventListener("click", function () {
+  demoBanner.style.display = "none";
+  store.set("fsr_banner_hide", true);
+});
+
+// 说明弹窗
+$("#aboutBtn").addEventListener("click", function () {
+  showModal(
+    '<div class="modal-head"><div><h3>数据说明 & 使用提示</h3>' +
+      '<div class="sub">佛山便宜租房 · 信息助手</div></div><button class="x" data-close>✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="note" style="margin-bottom:12px">' +
+        '<b>关于数据：</b>本应用内置 ' + LISTINGS.length + ' 套<b>示例房源</b>，覆盖佛山禅城、南海、顺德、三水、高明 5 区及 ' +
+        '常见真实片区（祖庙、千灯湖、大良、北滘、乐从、狮山、西樵、荷城等），租金参考 2025 年前后佛山实际行情构造，' +
+        '仅用于演示筛选、对比与行情分析，<b>不代表真实在租房源</b>。' +
+      "</div>" +
+      '<div class="note" style="margin-bottom:12px">' +
+        "<b>怎么换成真实数据：</b>用记事本或 VS Code 打开本文件，找到 <code>const RAW = [</code> 开头的数据段，" +
+        "每行一套房源，按「区 | 片区 | 小区 | 户型 | 出租方式 | 月租 | 面积 | 楼层 | 朝向 | 距地铁米数 | 标签 | 发布天数 | 联系人|电话|微信」" +
+        "的格式填写即可（标签与联系方式内部用 | 分隔，距地铁填 0 表示无地铁）。最后一栏填了真实号码就会完整显示；留空的话，在页面上点「录入联系方式」手动填。" +
+        "改完保存，刷新页面就能看到新数据。" +
+      "</div>" +
+      '<div class="note" style="margin-bottom:12px">' +
+        "<b>导入自己的房源：</b>点右上角「📥 导入房源」，把房源文案或表格整段粘进去 → 解析预览 → 确认导入。" +
+        "支持「区|片区|小区|户型|出租方式|月租|面积|…」这种竖线分隔的多行数据，也支持直接粘聊天/网页文案自动提取。" +
+        "导入的记录只存本机，可一键清空，不影响示例数据。" +
+      "</div>" +
+      '<div class="note" style="margin-bottom:12px">' +
+        "<b>关于联系方式：</b>示例房源<b>不含真实房东信息</b>——之前版本里的电话和微信号是虚构占位，已全部清空，" +
+        "所以那时候搜微信搜不到、电话也打不通。现在改为：在房源详情里点「录入联系方式」，填你自己核实过的手机号 / 微信号，" +
+        "保存后卡片和详情会显示<b>完整号码</b>，可以直接拨号（tel:）、一键复制微信号；只存在本机浏览器，不上传。" +
+        "<b>关于地图：</b>小区名已尽量换成高德上真实存在的地名（街道 / 公园 / 村 / 地铁站），点地址会用<b>小区名</b>在对应区搜索；" +
+        "个别仍是「××老街」这类描述型名称，会退回按「片区 + 区」搜索。想精确到楼栋，在详情里点「📍 录入坐标」填经纬度即可精确打点。" +
+      "</div>" +
+      '<div class="note">' +
+        '<b>签约必查：</b>① 房东身份证与房产证是否一致；② 押付方式与退押条件；③ 水电气网单价（民水民电还是商用）；' +
+        "④ 物业费、卫生费谁承担；⑤ 是否可办居住证、能否转租；⑥ 所有口头承诺写进合同。" +
+      "</div>" +
+      '<div class="modal-actions"><button class="primary" data-close>知道了</button></div>' +
+    "</div>"
+  );
+});
+
+// Esc 关闭
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "/" && document.activeElement !== qEl) { e.preventDefault(); qEl.focus(); }
+});
+
+// 点击弹窗背景关闭
+$("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
+
+/* =========================================================
+   12. 粘贴导入房源
+   ========================================================= */
+var TAG_VOCAB = ["押一付一", "免中介费", "近地铁", "带家电", "拎包入住", "有电梯",
+  "可短租", "民水民电", "独立阳台", "独卫", "采光好", "新装修", "包物业"];
+
+var ZONE_CACHE = null;
+function allZones() {
+  if (!ZONE_CACHE) {
+    var seen = {};
+    ZONE_CACHE = [];
+    RAW.forEach(function (r) { if (!seen[r[1]]) { seen[r[1]] = 1; ZONE_CACHE.push(r[1]); } });
+  }
+  return ZONE_CACHE;
+}
+
+function numOf(v) {
+  var n = parseFloat(String(v).replace(/[^\d.]/g, ""));
+  return isFinite(n) ? n : 0;
+}
+
+function normalizeLayout(s) {
+  var map = {
+    "一室一厅": "1室1厅", "两室一厅": "2室1厅", "两室两厅": "2室2厅",
+    "三室一厅": "3室1厅", "三室两厅": "3室2厅", "单间": "单间"
+  };
+  if (map[s]) return map[s];
+  var m = String(s).match(/([1-4])室([0-2])厅/);
+  return m ? m[1] + "室" + m[2] + "厅" : "1室1厅";
+}
+
+function structuredRow(f) {
+  if (f.length < 10) return null;
+  var price = numOf(f[5]), size = numOf(f[6]);
+  if (!(price >= 100 && price <= 30000)) return null;
+  if (!(size >= 5 && size <= 500)) return null;
+
+  /* 前 10 列固定；后面「标签 | 发布天数 | 联系方式」都可能含竖线，
+     所以从右往左识别：联系方式（姓名|手机|微信 或 单独手机号）→ 天数 → 剩下的都算标签 */
+  var tail = f.slice(10).map(function (x) { return String(x).trim(); })
+    .filter(function (x) { return x !== ""; });
+  var contact = "";
+  if (tail.length >= 3 && /^1[3-9]\d{9}$/.test(tail[tail.length - 2])) {
+    contact = tail.slice(-3).join("|");
+    tail = tail.slice(0, -3);
+  } else if (tail.length >= 1 && /1[3-9]\d{9}/.test(tail[tail.length - 1])) {
+    contact = tail.slice(-1)[0];
+    tail = tail.slice(0, -1);
+  }
+  var days = 1;
+  for (var i = tail.length - 1; i >= 0; i--) {
+    if (/^\d{1,2}$/.test(tail[i]) && +tail[i] >= 1 && +tail[i] <= 60) { days = +tail[i]; tail.splice(i, 1); break; }
+  }
+  var tags = tail.join("|").replace(/\s*[,，\/、]\s*/g, "|");
+
+  return [
+    (f[0] || "禅城区").trim(), (f[1] || "").trim(), (f[2] || "未命名小区").trim(),
+    normalizeLayout((f[3] || "").trim()), (f[4] || "整租").trim(),
+    price, size, (f[7] || "中楼层").trim(), (f[8] || "南").trim(), numOf(f[9]),
+    tags, days, contact
+  ];
+}
+
+function guessCommunity(block, zone) {
+  var first = String(block).split(/\r?\n/)[0].trim();
+  var s = " " + first + " ";
+  s = s.replace(/佛山市?/g, " ")
+    .replace(/禅城区|南海区|顺德区|三水区|高明区/g, " ")
+    .replace(/(\d{1,3}(?:\.\d+)?)\s*(?:㎡|平方米|平米|m²|m2|平)/g, " ")
+    .replace(/(\d{3,5})\s*(?:元|块)?\s*(?:\/\s*月|每\s*月)?/g, " ")
+    .replace(/(单间|一室一厅|两室一厅|两室两厅|三室两厅|三室一厅|[1-4]室[0-2]厅)/g, " ")
+    .replace(/押一付一|免中介费|近地铁|带家电|拎包入住|有电梯|可短租|民水民电|整租|合租|公寓|城中村/g, " ")
+    .replace(/[|,，、;；·:：\-—_]/g, " ");
+  if (zone) s = s.split(zone).join(" ");
+  var tokens = s.split(/\s+/).filter(function (x) { return x && x.length >= 2; });
+  return (tokens[0] || "未命名小区").slice(0, 20);
+}
+
+function freeRow(block) {
+  var t = String(block).replace(/\s+/g, " ");
+  var district = (t.match(/禅城区|南海区|顺德区|三水区|高明区/) || [""])[0] || "禅城区";
+  var zone = "";
+  allZones().slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (z) {
+    if (!zone && t.indexOf(z) >= 0) zone = z;
+  });
+  if (!zone) zone = "祖庙";
+
+  var price = 0, m;
+  m = t.match(/(\d{3,5})\s*(?:元|块)\s*(?:\/\s*月|每\s*月|·\s*月)?/) ||
+      t.match(/(?:月租|租金|价格)\s*[:：]?\s*(\d{3,5})/) ||
+      t.match(/[¥￥]\s*(\d{3,5})/);
+  if (m) price = parseInt(m[1], 10);
+  if (!(price >= 100 && price <= 30000)) return null;
+
+  var size = 0;
+  m = t.match(/(\d{1,3}(?:\.\d+)?)\s*(?:㎡|平方米|平米|m²|m2|平)/);
+  if (m) size = parseFloat(m[1]);
+  if (!(size >= 5 && size <= 500)) size = Math.max(10, Math.round(price / 32));
+
+  var lm = t.match(/(单间|一室一厅|两室一厅|两室两厅|三室两厅|三室一厅|[1-4]室[0-2]厅)/);
+  var rentType = /合租/.test(t) ? "合租" : /公寓/.test(t) ? "公寓"
+    : /(城中村|农民房|村屋)/.test(t) ? "城中村" : "整租";
+
+  var metro = 0;
+  m = t.match(/(\d{2,4})\s*(?:米|m)\s*(?:到|距)?\s*地铁/) || t.match(/地铁[^。]{0,8}?(\d{2,4})\s*(?:米|m)/);
+  if (m) metro = parseInt(m[1], 10);
+
+  var phone = (t.match(/1[3-9]\d{9}/) || [""])[0];
+  var wx = (t.match(/(?:微信|vx|VX|wx|WX)\s*[:：]?\s*([A-Za-z0-9_-]{4,20})/) || [])[1] || "";
+  var name = (t.match(/(?:联系人|房东|业主)\s*[:：]?\s*([\u4e00-\u9fa5]{2,4})/) || [])[1] || "";
+  if (!name) {
+    var pn = t.match(/([\u4e00-\u9fa5])(?:先生|女士|阿姨|叔|哥|姐)/);
+    if (pn) name = pn[0];
+  }
+
+  var tags = [];
+  TAG_VOCAB.forEach(function (tag) { if (t.indexOf(tag) >= 0) tags.push(tag); });
+  if (metro > 0 && metro <= 1500 && tags.indexOf("近地铁") < 0) tags.push("近地铁");
+
+  return [district, zone, guessCommunity(block, zone), normalizeLayout(lm ? lm[1] : ""),
+    rentType, price, size, "中楼层", "南", metro, tags.join("|"), 1,
+    [name, phone, wx].join("|")];
+}
+
+function parseImport(text) {
+  var raw = String(text || "");
+  var parts = raw.split(/\r?\n/).filter(function (l) { return l.trim(); });
+  var structured = parts.filter(function (l) {
+    return l.split("|").length >= 7 || l.split("\t").length >= 7;
+  });
+  var rows = [];
+  if (structured.length && structured.length >= parts.length * 0.6) {
+    structured.forEach(function (l) {
+      var row = structuredRow(l.split(/\s*\|\s*|\t/).map(function (x) { return x.trim(); }));
+      if (row) rows.push(row);
+    });
+    return { rows: rows, mode: "structured", dropped: structured.length - rows.length };
+  }
+  var blocks = raw.split(/\n\s*\n/).map(function (b) { return b.trim(); }).filter(Boolean);
+  if (blocks.length <= 1) {
+    // 没有空行：如果有多行都带价格，按行拆；否则整段当作一条房源
+    var priceLines = parts.filter(function (l) {
+      return /(\d{3,5})\s*(?:元|块)|\d{3,5}\s*\/\s*月/.test(l);
+    });
+    blocks = (parts.length > 1 && priceLines.length >= 2) ? parts : [raw];
+  }
+  var failed = 0;
+  blocks.forEach(function (b) {
+    var row = freeRow(b);
+    if (row) rows.push(row); else failed++;
+  });
+  return { rows: rows, mode: "free", dropped: failed };
+}
+
+var pendingRows = [];
+
+function openImport() {
+  pendingRows = [];
+  showModal(
+    '<div class="modal-head"><div><h3>粘贴导入房源</h3>' +
+      '<div class="sub">支持整行结构化数据，也支持直接粘聊天 / 网页文案</div></div>' +
+      '<button class="x" data-close>✕</button></div>' +
+    '<div class="modal-body">' +
+      '<div class="note" style="margin-bottom:10px">' +
+        "<b>准的写法：</b>每行一条，用竖线分隔：<br>" +
+        "<code>区|片区|小区|户型|出租方式|月租|面积|楼层|朝向|距地铁|标签|发布天数|联系人|电话|微信</code><br>" +
+        "<b>糙的写法：</b>直接把房源文案整段粘进来（空行分段），会自动识别月租、面积、户型、电话、微信。" +
+        "导入的房源只保存在本机，追加在示例数据之后。" +
+      "</div>" +
+      '<textarea id="impText" class="imp-text" placeholder="禅城区|祖庙|东华里|单间|城中村|850|20|中楼层|南|300|押一付一|近地铁|2|陈先生|13812345678|chen_fs"></textarea>' +
+      '<div class="imp-tools">' +
+        '<button class="btn-sm" id="impTemplate">填一行示例</button>' +
+        '<button class="btn-sm" id="impParse">解析预览</button>' +
+        '<button class="btn-sm" id="impClear">清空已导入</button>' +
+      "</div>" +
+      '<div id="impPreview"></div>' +
+      '<div class="modal-actions" id="impActions" style="display:none">' +
+        '<button class="primary" id="impDo">确认导入</button>' +
+        '<button data-close>取消</button>' +
+      "</div>" +
+    "</div>"
+  );
+
+  $("#impTemplate").onclick = function () {
+    $("#impText").value = [
+      "禅城区|祖庙|东华里|单间|城中村|850|20|中楼层|南|300|押一付一|近地铁|2|陈先生|13812345678|chen_fs",
+      "南海区|桂城|叠滘村|1室1厅|整租|950|35|中楼层|南|600|带家电|免中介费|3|梁女士|13987654321|liang_fs"
+    ].join("\n");
+  };
+  $("#impParse").onclick = function () {
+    var res = parseImport($("#impText").value);
+    pendingRows = res.rows;
+    renderPreview(res);
+  };
+  $("#impClear").onclick = clearImports;
+  $("#impDo").onclick = doImport;
+}
+
+function renderPreview(res) {
+  var box = $("#impPreview");
+  res = res || { rows: pendingRows, mode: "structured", dropped: 0 };
+  if (!pendingRows.length) {
+    box.innerHTML = '<div class="note">没解析出房源。检查：有没有粘内容？月租是不是写成了「1200 元/月」这种？</div>';
+    $("#impActions").style.display = "none";
+    return;
+  }
+  var html = '<div class="imp-count">解析出 <b>' + pendingRows.length + "</b> 条" +
+    (res.dropped ? "，跳过 " + res.dropped + " 条（缺月租或面积）" : "") +
+    (res.mode === "free" ? " · 自动提取模式，请核对" : "") + "</div>" +
+    '<table class="imp-table"><thead><tr><th>小区</th><th>区 / 片区</th><th>户型</th><th>月租</th><th>面积</th><th>联系方式</th><th></th></tr></thead><tbody>';
+  pendingRows.forEach(function (r, i) {
+    var c = String(r[12] || "").split("|");
+    html += "<tr><td>" + esc(r[2]) + "</td><td>" + esc(r[0] + " · " + r[1]) + "</td><td>" + esc(r[3]) +
+      "</td><td>¥" + fmt(r[5]) + "</td><td>" + r[6] + "㎡</td><td>" +
+      esc([c[0], c[1], c[2]].filter(Boolean).join(" · ")) + "</td>" +
+      '<td><button data-delimp="' + i + '">删</button></td></tr>';
+  });
+  html += "</tbody></table>";
+  box.innerHTML = html;
+  $("#impActions").style.display = "";
+}
+
+function doImport() {
+  if (!pendingRows.length) return;
+  var saved = store.get("fsr_custom", []) || [];
+  var stamp = Date.now().toString(36).toUpperCase();
+  pendingRows.forEach(function (row, i) {
+    saved.push({ id: "IM" + stamp + i, row: row });
+  });
+  store.set("fsr_custom", saved);
+  pendingRows = [];
+  rebuildListings();
+  refreshDerived();
+  closeModal();
+  renderHero();
+  renderFilters();
+  render();
+  toast("已导入，当前共 " + LISTINGS.length + " 套");
+}
+
+function clearImports() {
+  var saved = store.get("fsr_custom", []) || [];
+  if (!saved.length) { toast("还没有导入过房源"); return; }
+  if (window.confirm && !window.confirm("清空已导入的 " + saved.length + " 条房源？示例数据不受影响")) return;
+  saved.forEach(function (c) { delete contacts[c.id]; delete coords[c.id]; });
+  store.set("fsr_custom", []);
+  store.set("fsr_contacts", contacts);
+  store.set("fsr_coords", coords);
+  rebuildListings();
+  refreshDerived();
+  pendingRows = [];
+  renderHero();
+  renderFilters();
+  render();
+  var box = $("#impPreview");
+  if (box) box.innerHTML = "";
+  var acts = $("#impActions");
+  if (acts) acts.style.display = "none";
+  toast("已清空导入房源，剩 " + LISTINGS.length + " 套示例");
+}
+
+/* 重建 LISTINGS：示例数据 + 已导入 + 本机保存的联系方式/坐标 */
+function rebuildListings() {
+  LISTINGS.length = 0;
+  RAW.forEach(function (r, i) {
+    LISTINGS.push(makeListing(r, "FS" + String(i + 1).padStart(3, "0")));
+  });
+  (store.get("fsr_custom", []) || []).forEach(function (c) {
+    LISTINGS.push(makeListing(c.row, c.id));
+  });
+  LISTINGS.forEach(function (it) {
+    if (contacts[it.id]) it.contact = contacts[it.id];
+    if (coords[it.id]) it.coord = coords[it.id];
+  });
+}
+
+/* =========================================================
+   13. 启动
+   ========================================================= */
+try {
+  loadSavedContacts();
+  loadSavedCoords();
+  rebuildListings();
+  refreshDerived();
+  renderHero();
+  renderFilters();
+  render();
+  syncPriceInputs();
+} catch (e) {
+  showErrBanner("初始化失败：" + (e && e.message ? e.message : String(e)));
+}
+</script>
+
+<script>
+/* PWA 安装、离线缓存与跨设备数据备份 */
+(function () {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (err) { console.warn('离线缓存注册失败', err); });
+    });
+  }
+  var installPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); installPrompt = e;
+  });
+  var installBtn = document.getElementById('installBtn');
+  if (installBtn) installBtn.addEventListener('click', async function () {
+    if (installPrompt) {
+      installPrompt.prompt();
+      try { await installPrompt.userChoice; } catch (_) {}
+      installPrompt = null;
+      return;
+    }
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(ios
+      ? '在 Safari 中打开本软件，点底部「分享」按钮，再选择「添加到主屏幕」。'
+      : '如浏览器地址栏出现安装图标，可点击安装。也可在浏览器菜单中选择「安装应用」或「将此网站安装为应用」。\n\n注意：首次安装需要通过 HTTPS 网站或 localhost 打开，不能直接从聊天附件/文件管理器安装。');
+  });
+  var keys = ['fsr_favs','fsr_contacts','fsr_coords','fsr_custom','fsr_theme','fsr_banner_hide'];
+  var backupBtn = document.getElementById('backupBtn');
+  var backupFile = document.getElementById('backupFile');
+  if (backupBtn) backupBtn.addEventListener('click', function () {
+    var choice = prompt('输入 1 导出备份；输入 2 从备份恢复（恢复会覆盖当前设备的数据）。', '1');
+    if (choice === '1') {
+      var data = { app: '佛山租房助手', version: 1, exportedAt: new Date().toISOString(), data: {} };
+      keys.forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null) data.data[k] = JSON.parse(v); } catch (_) {} });
+      var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      var url = URL.createObjectURL(blob); var a = document.createElement('a');
+      a.href = url; a.download = '佛山租房助手-数据备份-' + new Date().toISOString().slice(0,10) + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      alert('备份文件已导出。把这个 JSON 文件传到另一台设备，再点「备份」选择恢复即可。');
+    } else if (choice === '2') { backupFile.click(); }
+  });
+  if (backupFile) backupFile.addEventListener('change', function () {
+    var file = backupFile.files && backupFile.files[0]; if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(reader.result);
+        if (!obj || obj.app !== '佛山租房助手' || !obj.data) throw new Error('不是有效的佛山租房助手备份文件');
+        if (!confirm('确定恢复备份？当前设备的收藏、联系方式、坐标和导入房源将被备份内容覆盖。')) return;
+        keys.forEach(function (k) { localStorage.removeItem(k); });
+        keys.forEach(function (k) { if (Object.prototype.hasOwnProperty.call(obj.data,k)) localStorage.setItem(k, JSON.stringify(obj.data[k])); });
+        alert('恢复成功，即将重新载入。'); location.reload();
+      } catch (e) { alert('恢复失败：' + e.message); }
+      finally { backupFile.value = ''; }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+})();
+</script>
+
+</body>
+</html>
+
