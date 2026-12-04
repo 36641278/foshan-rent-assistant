@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foshan-rent-assistant-v4-official-cards';
+const CACHE_NAME = 'foshan-rent-assistant-v4-official-v2.2';
 const APP_FILES = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const APP_FILES = [
   './icons/icon-512.png',
   './official-rent-data.js',
   './official-rent-data.json',
+  './wellcee-listings.json',
   './真实房源导入模板.csv'
 ];
 

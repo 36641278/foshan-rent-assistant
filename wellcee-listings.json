@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "source_platform": "Wellcee",
+  "collected_from": "用户提供的公开房源页面截图",
+  "screenshot_checked_at": "2026-12-05",
+  "records": [
+    {
+      "listing_id": "1793766979062924",
+      "original_url": "https://m.wellcee.com/rent-apartment/1793766979062924?scd=2XGfxG2OUWe",
+      "district": "南海区",
+      "town_or_street": null,
+      "community_or_landmark": "联滘社区",
+      "price_rmb": 800,
+      "price_period": null,
+      "layout": "1卧室1洗手间",
+      "area_sqm": 30,
+      "floor": "3楼",
+      "orientation": null,
+      "deposit_rmb": 1600,
+      "deposit_terms": "押二付一（页面描述）",
+      "rental_type": "整租/长租",
+      "publisher_nickname": "嘟嘟嘟",
+      "utilities_as_displayed": {
+        "water": "5（单位待核实）",
+        "electricity": "1.3（单位待核实）"
+      },
+      "features": [
+        "独立卫生间",
+        "床垫",
+        "衣柜",
+        "洗衣机",
+        "空调",
+        "热水器",
+        "抽油烟机",
+        "免费网线",
+        "可做饭",
+        "宠物友好"
+      ],
+      "description_excerpt": "距广佛智城约600米；周边约300米有菜市场和超市；两个朝向均带窗，采光和装修较好。",
+      "verification_status": "已从用户截图提取；租金计价周期、当前出租状态、精确街镇待核实"
+    },
+    {
+      "listing_id": "1786057794277326",
+      "original_url": "https://m.wellcee.com/rent-apartment/1786057794277326?scd=2XGfzLNnpLM",
+      "district": "南海区",
+      "town_or_street": null,
+      "community_or_landmark": "金磊大厦",
+      "price_rmb": 750,
+      "price_period": null,
+      "layout": "1卧室1洗手间",
+      "area_sqm": 32,
+      "floor": "5楼",
+      "orientation": null,
+      "deposit_rmb": 1500,
+      "deposit_terms": null,
+      "rental_type": "整租/长租",
+      "publisher_nickname": null,
+      "features": [
+        "一体式料理操作台",
+        "滚筒洗衣机",
+        "不锈钢水槽",
+        "壁挂置物架",
+        "床铺",
+        "衣柜",
+        "桌椅",
+        "全身镜",
+        "靠窗单人沙发",
+        "小圆桌"
+      ],
+      "other_page_label": "25 RMB/晚（与750 RMB显示的计价口径不一致，待核实）",
+      "verification_status": "已从用户截图提取；租金计价周期、当前出租状态、精确街镇待核实"
+    }
+  ]
+}

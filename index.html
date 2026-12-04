@@ -517,11 +517,12 @@
 </head>
 <body>
 <div class="static-fallback" id="staticFallback">
-<div class="s-topnote">⚠️ <b>静态预览版</b>：本页内容无需脚本即可完整显示（94 套示例房源 + 行情）。筛选、搜索、收藏、对比、导入等交互功能请<b>运行同目录的「打开佛山租房助手.bat」。手机请部署到 HTTPS 网站后用 Safari 添加到主屏幕。数据为虚构示例，不含真实房东信息。</div>
+<div class="s-topnote">⚠️ <b>静态预览版</b>：本页展示 94 套示例房源、2 条 Wellcee 截图整理记录及官方行情。Wellcee 两条记录的租金计价周期和当前出租状态仍待核实，不计入月租统计。完整筛选、搜索、收藏、对比和数据导入功能请在启用 JavaScript 的网页版本中使用。</div>
 <h1>佛山便宜租房 · 信息助手</h1>
-<div class="s-sub">示例数据 · 94 套 · 覆盖禅城 / 南海 / 顺德 / 三水 / 高明 5 区 32 片区 · 双击用浏览器打开可交互筛选</div>
+<div class="s-sub">94 套示例房源 + 2 条 Wellcee 截图整理房源 · 覆盖佛山五区 · 双击用浏览器打开可交互筛选</div>
 <div class="s-stats">
 <div class="s-stat"><b>94 套</b><span>示例房源</span></div>
+<div class="s-stat"><b>2 条</b><span>Wellcee截图记录</span></div>
 <div class="s-stat"><b>¥320</b><span>全市最低月租</span></div>
 <div class="s-stat"><b>¥780</b><span>租金中位数</span></div>
 <div class="s-stat"><b>49 套</b><span>800 元以下</span></div>
@@ -1233,6 +1234,17 @@
 </div>
 </div>
 </div>
+<div class="s-section"><h2>平台公开房源（Wellcee · 2 条）</h2><div class="d">以下记录依据用户提供的页面截图整理；原页面未明确租金计价周期，且当前是否仍在出租尚待核验，不纳入月租行情统计。</div>
+<div class="s-grid">
+<div class="s-card"><div class="s-head"><b>联滘社区</b><span class="sub">南海区 · Wellcee · 个人转租</span><span class="s-price">¥800<small style="font-weight:500;font-size:11px"> RMB · 周期待核实</small></span></div>
+<div class="s-meta">1室1卫 · 30㎡ · 3楼 · 押金 ¥1,600</div><div class="s-tags"><span class="s-tag">独立卫浴</span><span class="s-tag">含网费</span><span class="s-tag">可做饭</span><span class="s-tag">宠物友好</span></div>
+<div class="s-note">距广佛智城约600米（原页面描述）；水费5、电费1.3，计费单位待核实；当前是否在租待确认。</div>
+<div class="s-addr"><a href="https://m.wellcee.com/rent-apartment/1793766979062924?scd=2XGfxG2OUWe" target="_blank" rel="noopener">打开 Wellcee 原始房源 ↗</a></div></div>
+<div class="s-card"><div class="s-head"><b>金磊大厦</b><span class="sub">南海区 · Wellcee · 个人转租</span><span class="s-price">¥750<small style="font-weight:500;font-size:11px"> RMB · 周期待核实</small></span></div>
+<div class="s-meta">1室1卫 · 32㎡ · 5楼 · 押金 ¥1,500</div><div class="s-tags"><span class="s-tag">大单间</span><span class="s-tag">采光好</span><span class="s-tag">静谧空间</span></div>
+<div class="s-note">页面另有“25 RMB/晚”标签，与750 RMB价格口径不一致；当前是否在租待确认。</div>
+<div class="s-addr"><a href="https://m.wellcee.com/rent-apartment/1786057794277326?scd=2XGfzLNnpLM" target="_blank" rel="noopener">打开 Wellcee 原始房源 ↗</a></div></div>
+</div></div>
 <div class="s-sub" style="margin-top:18px">提示：本静态版随数据自动生成；换数据、导真实房源请用交互版（双击浏览器打开）。</div>
 </div>
 
@@ -1258,7 +1270,7 @@
 
 <div class="app">
   <div class="demo-banner" id="demoBanner">
-    <span>⚠️ <b>示例数据</b>：这 94 套房源、租金与房源信息都是演示用的，<b>不含任何真实房东</b>。原来的电话 / 微信是虚构占位，已全部清空。
+    <span>⚠️ <b>示例数据</b>：这 94 套房源、租金与信息都是演示用的；另有 2 条 Wellcee 截图整理记录，来源与核验状态会在详情中单独标明。原来的电话 / 微信是虚构占位，已全部清空。
       要看真实联系方式，请在房源详情里点「录入联系方式」，填你自己核实过的号码（只保存在本机浏览器）。</span>
     <button id="bannerClose">知道了</button>
   </div>
@@ -1352,7 +1364,7 @@
 <footer class="foot">
   <div class="app">
     <b>佛山便宜租房 · 信息助手</b>　单文件离线应用，双击即可使用，数据保存在本机浏览器。<br>
-    当前为<b>示例数据</b>（94 套房源，按佛山各片区真实租金水平构造），用于演示筛选与行情分析，不代表真实在租房源。<br>
+    房源数据分为两类：94 套为演示样本，不代表真实在租；另有 2 条 Wellcee 页面截图整理记录，保留原始链接，当前出租状态和租金计价周期待核实。<br>
     实际签约前请务必核实：产权与房东身份、押付方式、水电燃气单价（民水民电 / 商水商电）、物业费与网费、是否可办居住证。<br>
     提示：城中村单间月租普遍 350–650 元，地铁沿线公寓 700–1300 元，两房整租 900–1800 元。
   </div>
@@ -1577,6 +1589,59 @@ const LISTINGS = RAW.map(function (r, i) {
   return makeListing(r, "FS" + String(i + 1).padStart(3, "0"));
 });
 
+
+/* Wellcee 来源房源：按用户提供的页面截图整理；价格周期未由原页面明确标注，
+   因此不参与月租统计与自动性价比评分。原始链接和核验状态随记录保留。 */
+var WELLCEE_RECORDS = [
+  {
+    id: "WC1793766979062924",
+    row: ["南海区", "片区待核实", "联滘社区", "1室0厅", "整租", 800, 30, "3楼", "未核实", 0,
+      "近大型商超|生活便利|个人转租|独立卫浴|含网费|可做饭|宠物友好|含家电|押二付一", "", ""],
+    platform: "Wellcee",
+    sourceListingId: "1793766979062924",
+    originalUrl: "https://m.wellcee.com/rent-apartment/1793766979062924?scd=2XGfxG2OUWe",
+    sourcePoster: "嘟嘟嘟",
+    deposit: "1600 RMB",
+    depositTerms: "押二付一（页面描述）",
+    sourceDescription: "页面描述：距广佛智城约600米；周边约300米有菜市场和超市；床垫、衣柜、洗衣机、空调、热水器、抽油烟机、免费网线、独立卫生间。页面称水费5、电费1.3，计费单位待核实。",
+    sourceCheckedAt: "2026-12-05",
+    sourceStatus: "已依据用户截图提取；当前是否在租、租金计价周期待发布者确认",
+    pricePeriodKnown: false,
+    sourceTransfer: true
+  },
+  {
+    id: "WC1786057794277326",
+    row: ["南海区", "片区待核实", "金磊大厦", "1室0厅", "整租", 750, 32, "5楼", "未核实", 0,
+      "生活便利|大单间|采光好|静谧空间|个人转租", "", ""],
+    platform: "Wellcee",
+    sourceListingId: "1786057794277326",
+    originalUrl: "https://m.wellcee.com/rent-apartment/1786057794277326?scd=2XGfzLNnpLM",
+    deposit: "1500 RMB",
+    depositTerms: "页面未注明",
+    sourceDescription: "页面描述：精装开间，配一体式料理操作台、滚筒洗衣机、不锈钢水槽、壁挂置物架、床铺、衣柜；窗边有单人沙发和小圆桌。页面另有“25 RMB/晚”标签，与750 RMB租金的计价口径不一致，须向发布者确认。",
+    sourceCheckedAt: "2026-12-05",
+    sourceStatus: "已依据用户截图提取；当前是否在租、租金计价周期待发布者确认",
+    pricePeriodKnown: false,
+    sourceTransfer: true
+  }
+];
+function makeWellceeListing(rec) {
+  var it = makeListing(rec.row, rec.id);
+  it.sourcePlatform = rec.platform;
+  it.sourceListingId = rec.sourceListingId;
+  it.originalUrl = rec.originalUrl;
+  it.sourcePoster = rec.sourcePoster || "";
+  it.deposit = rec.deposit || "待核实";
+  it.depositTerms = rec.depositTerms || "待核实";
+  it.sourceDescription = rec.sourceDescription || "";
+  it.sourceCheckedAt = rec.sourceCheckedAt;
+  it.sourceStatus = rec.sourceStatus;
+  it.pricePeriodKnown = rec.pricePeriodKnown;
+  it.sourceTransfer = !!rec.sourceTransfer;
+  return it;
+}
+WELLCEE_RECORDS.forEach(function (rec) { LISTINGS.push(makeWellceeListing(rec)); });
+
 /* 片区 → 镇/街道（用于拼地址与高德检索） */
 var STREET = {
   "祖庙": "祖庙街道", "石湾": "石湾镇街道", "张槎": "张槎街道", "南庄": "南庄镇",
@@ -1591,7 +1656,8 @@ var STREET = {
 };
 
 function addressOf(it) {
-  return "佛山市" + it.district + (STREET[it.zone] || it.zone) + it.community;
+  var zonePart = it.zone === "片区待核实" ? "" : (STREET[it.zone] || it.zone);
+  return "佛山市" + it.district + zonePart + it.community;
 }
 
 /* 高德链接：
@@ -1620,6 +1686,7 @@ function amapURL(it) {
 
 /* 房东角色：直租 / 中介 / 公寓管家 / 合租室友 */
 function roleOf(it) {
+  if (it.sourceTransfer) return "个人转租";
   if (it.rentType === "公寓") return "公寓管家";
   if (it.rentType === "合租") return "合租室友";
   if (it.tags.indexOf("免中介费") >= 0 || it.rentType === "城中村") return "房东直租";
@@ -1628,6 +1695,7 @@ function roleOf(it) {
 }
 
 function roleClass(role) {
+  if (role === "个人转租") return "own";
   if (role === "房东直租") return "own";
   if (role === "公寓管家") return "apartment";
   if (role === "合租室友") return "roommate";
@@ -1646,6 +1714,7 @@ function recomputeScores() {
   LISTINGS.forEach(function (it) {
     it.ppa = it.price / it.size;
     it.layoutGroup = layoutGroup(it.layout);
+    if (it.pricePeriodKnown === false) { it.score = 0; return; }
     var s1 = clamp01((2400 - it.price) / (2400 - 300));
     var s2 = clamp01((45 - it.ppa) / (45 - 15));
     var s3 = it.metro > 0 ? clamp01(1 - it.metro / 1500) : 0;
@@ -1690,6 +1759,14 @@ var metroText = function (m) {
   if (m <= 1500) return "距地铁 " + m + "m";
   return "距地铁 " + (m / 1000).toFixed(1) + "km";
 };
+function listingMetroText(it) {
+  return it.sourcePlatform ? "页面未提供" : metroText(it.metro);
+}
+function listingPriceHTML(it) {
+  return it.pricePeriodKnown === false
+    ? "¥" + fmt(it.price) + "<small> RMB · 周期待核实</small>"
+    : "¥" + fmt(it.price) + "<small>/月</small>";
+}
 var store = {
   get: function (k, d) {
     try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
@@ -1732,17 +1809,20 @@ var PRICE_PRESETS = [
    4. 渲染：顶部统计 & 筛选器
    ========================================================= */
 function renderHero() {
-  var prices = LISTINGS.map(function (x) { return x.price; }).sort(function (a, b) { return a - b; });
+  var comparable = LISTINGS.filter(function (x) { return x.pricePeriodKnown !== false; });
+  var prices = comparable.map(function (x) { return x.price; }).sort(function (a, b) { return a - b; });
   var mid = prices[Math.floor(prices.length / 2)];
   var zones = {};
-  LISTINGS.forEach(function (x) { zones[x.zone] = 1; });
-  var under800 = LISTINGS.filter(function (x) { return x.price <= 800; }).length;
+  LISTINGS.forEach(function (x) { if (x.zone !== "片区待核实") zones[x.zone] = 1; });
+  var under800 = comparable.filter(function (x) { return x.price <= 800; }).length;
+  var wellceeCount = LISTINGS.filter(function (x) { return x.sourcePlatform === "Wellcee"; }).length;
   $("#heroStats").innerHTML =
-    chip(LISTINGS.length + " 套", "示例房源") +
-    chip("¥" + fmt(prices[0]), "全市最低月租", true) +
-    chip("¥" + fmt(mid), "租金中位数") +
-    chip(under800 + " 套", "800 元以下") +
-    chip(Object.keys(zones).length + " 个", "覆盖片区");
+    chip(LISTINGS.length + " 条", "房源记录") +
+    chip(wellceeCount + " 条", "Wellcee截图记录") +
+    chip("¥" + fmt(prices[0]), "最低已确认月租", true) +
+    chip("¥" + fmt(mid), "已确认月租中位数") +
+    chip(under800 + " 套", "已确认月租800元以下") +
+    chip(Object.keys(zones).length + " 个", "已识别片区");
 }
 function chip(v, k, hot) {
   return '<div class="stat-chip' + (hot ? " hot" : "") + '"><b>' + v + "</b><span>" + k + "</span></div>";
@@ -1765,7 +1845,7 @@ function renderFilters() {
 
   // 价格
   $("#priceChips").innerHTML = PRICE_PRESETS.map(function (p) {
-    var n = LISTINGS.filter(function (x) { return x.price >= p.min && x.price <= p.max; }).length;
+    var n = LISTINGS.filter(function (x) { return x.pricePeriodKnown !== false && x.price >= p.min && x.price <= p.max; }).length;
     return '<button class="chip' + (state.preset === p.id ? " on" : "") +
       '" data-preset="' + p.id + '">' + p.label + '<span class="n">' + n + "</span></button>";
   }).join("");
@@ -1801,9 +1881,9 @@ function renderFilters() {
    ========================================================= */
 var SORTS = {
   score: function (a, b) { return b.score - a.score || a.price - b.price; },
-  priceAsc: function (a, b) { return a.price - b.price; },
-  priceDesc: function (a, b) { return b.price - a.price; },
-  unitAsc: function (a, b) { return a.ppa - b.ppa; },
+  priceAsc: function (a, b) { return (a.pricePeriodKnown === false) - (b.pricePeriodKnown === false) || a.price - b.price; },
+  priceDesc: function (a, b) { return (a.pricePeriodKnown === false) - (b.pricePeriodKnown === false) || b.price - a.price; },
+  unitAsc: function (a, b) { return (a.pricePeriodKnown === false) - (b.pricePeriodKnown === false) || a.ppa - b.ppa; },
   sizeDesc: function (a, b) { return b.size - a.size; },
   newest: function (a, b) { return a.updated - b.updated || b.score - a.score; }
 };
@@ -1815,6 +1895,7 @@ function applyFilters() {
     if (state.districts.length && state.districts.indexOf(it.district) < 0) return false;
     if (state.layouts.length && state.layouts.indexOf(it.layoutGroup) < 0) return false;
     if (state.rentTypes.length && state.rentTypes.indexOf(it.rentType) < 0) return false;
+    if (it.pricePeriodKnown === false && (state.preset !== "all" || state.min > 0 || state.max < 999999)) return false;
     if (state.tags.length && !state.tags.every(function (t) { return it.tags.indexOf(t) >= 0; })) return false;
     if (it.price < state.min || it.price > state.max) return false;
     if (q) {
@@ -1840,19 +1921,21 @@ function cardHTML(it) {
     "</div>" +
     '<button class="fav' + (fav ? " on" : "") + '" data-act="fav" title="收藏">♥</button></div>' +
     '<a class="addr" href="' + it.amap + '" target="_blank" rel="noopener" title="在高德地图中查看并导航">📍 ' + esc(it.addr) + " ↗</a>" +
-    '<div class="price-row"><span class="price">¥' + fmt(it.price) + "<small>/月</small></span>" +
-      '<span class="unit">' + it.ppa.toFixed(1) + " 元/㎡</span></div>" +
+    '<div class="price-row"><span class="price">' + listingPriceHTML(it) + "</span>" +
+      '<span class="unit">' + (it.pricePeriodKnown === false ? "计价周期未核实" : it.ppa.toFixed(1) + " 元/㎡") + "</span></div>" +
     '<div class="meta"><span>' + esc(it.layout) + "</span><span>" + it.size + "㎡</span><span>" +
-      esc(it.floor) + "</span><span>" + esc(it.orientation) + "向</span><span>" + metroText(it.metro) + "</span></div>" +
-    '<div class="tags"><span class="role ' + roleClass(it.role) + '">' + esc(it.role) + "</span>" + it.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
+      esc(it.floor) + "</span><span>" + (it.orientation === "未核实" ? "朝向待核实" : esc(it.orientation) + "向") + "</span><span>" + listingMetroText(it) + "</span></div>" +
+    '<div class="tags"><span class="role ' + roleClass(it.role) + '">' + esc(it.role) + "</span>" +
+      (it.sourcePlatform ? '<span class="tag">来源：' + esc(it.sourcePlatform) + '</span><span class="tag">状态：待核验</span>' : '') +
+      it.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
     '<div class="contact">' + ((it.contact.phone || it.contact.wechat)
       ? '👤 <b>' + esc(it.contact.name || "房东") + "</b> " +
         (it.contact.phone ? esc(it.contact.phone) : "") +
         (it.contact.phone && it.contact.wechat ? " · " : "") +
         (it.contact.wechat ? "微信 " + esc(it.contact.wechat) : "")
       : '<span class="c-none">👤 联系方式待录入 · 点详情添加</span>') + "</div>" +
-    '<div class="card-foot"><span class="score" title="综合月租(55%)、地铁距离(19%)、每㎡单价(14%)、配套标签(12%)计算">性价比 ' + it.score +
-      '<span class="score-bar"><i style="width:' + it.score + '%"></i></span></span>' +
+    '<div class="card-foot"><span class="score" title="综合月租(55%)、地铁距离(19%)、每㎡单价(14%)、配套标签(12%)计算">' +
+      (it.pricePeriodKnown === false ? '来源信息待核实' : '性价比 ' + it.score + '<span class="score-bar"><i style="width:' + it.score + '%"></i></span>') + '</span>' +
       '<div class="card-actions"><button data-act="compare">' + (picked ? "已选" : "对比") + "</button>" +
       '<button class="primary" data-act="detail">详情</button></div></div>' +
   "</article>";
@@ -1869,9 +1952,14 @@ function renderList(items) {
     $("#avgHint").textContent = "";
     return;
   }
-  var sum = items.reduce(function (a, b) { return a + b.price; }, 0);
-  var avg = Math.round(sum / items.length);
-  $("#avgHint").textContent = "· 平均月租 ¥" + fmt(avg);
+  var monthlyItems = items.filter(function (x) { return x.pricePeriodKnown !== false; });
+  if (monthlyItems.length) {
+    var sum = monthlyItems.reduce(function (a, b) { return a + b.price; }, 0);
+    var avg = Math.round(sum / monthlyItems.length);
+    $("#avgHint").textContent = "· 已确认月租均值 ¥" + fmt(avg) + (monthlyItems.length < items.length ? "（不含计价周期待核实记录）" : "");
+  } else {
+    $("#avgHint").textContent = "· 当前记录的租金计价周期均待核实，暂不计算月租均值";
+  }
   cards.innerHTML = items.map(cardHTML).join("");
 }
 
@@ -1886,12 +1974,13 @@ function median(arr) {
 
 function renderStats() {
   var wrap = $("#statsWrap");
-  var prices = LISTINGS.map(function (x) { return x.price; });
-  var ppas = LISTINGS.map(function (x) { return x.ppa; });
+  var monthlyList = LISTINGS.filter(function (x) { return x.pricePeriodKnown !== false; });
+  var prices = monthlyList.map(function (x) { return x.price; });
+  var ppas = monthlyList.map(function (x) { return x.ppa; });
 
-  // 按行政区聚合
+  // 按行政区聚合；排除租金周期尚未确认的平台记录
   var byD = {};
-  LISTINGS.forEach(function (it) {
+  monthlyList.forEach(function (it) {
     var g = byD[it.district] || (byD[it.district] = []);
     g.push(it);
   });
@@ -1910,7 +1999,7 @@ function renderStats() {
 
   // 片区按平均租金排序（房源数 >= 2）
   var byZone = {};
-  LISTINGS.forEach(function (it) {
+  monthlyList.forEach(function (it) {
     var g = byZone[it.zone] || (byZone[it.zone] = []);
     g.push(it);
   });
@@ -1927,12 +2016,12 @@ function renderStats() {
     .sort(function (a, b) { return a.avg - b.avg; });
 
   wrap.innerHTML =
-    '<div class="panel"><h2>全市概览</h2><p class="desc">基于 ' + LISTINGS.length + ' 套示例房源统计</p>' +
+    '<div class="panel"><h2>全市概览</h2><p class="desc">基于 ' + monthlyList.length + ' 条已确认月租口径记录统计；不含计价周期待核实的 Wellcee 来源记录</p>' +
       '<div class="mini-grid">' +
         mini("最低月租", "¥" + fmt(Math.min.apply(null, prices)), "全市单间/城中村") +
         mini("租金中位数", "¥" + fmt(median(prices)), "一半房源低于此价") +
         mini("平均每㎡单价", (ppas.reduce(function (a, b) { return a + b; }, 0) / ppas.length).toFixed(1), "元/㎡/月") +
-        mini("800 元以下房源", LISTINGS.filter(function (x) { return x.price <= 800; }).length, "套，可重点看") +
+        mini("800 元以下房源", monthlyList.filter(function (x) { return x.price <= 800; }).length, "套，可重点看") +
       "</div></div>" +
 
     '<div class="panel"><h2>各区租金单价对比</h2><p class="desc">单位租金越低，同样的钱能租到越大面积</p>' +
@@ -1981,20 +2070,22 @@ function renderCompareBar() {
 function openCompare() {
   if (!compare.length) return;
   var items = compare.map(function (id) { return LISTINGS.find(function (x) { return x.id === id; }); });
-  var minPrice = Math.min.apply(null, items.map(function (x) { return x.price; }));
-  var minPpa = Math.min.apply(null, items.map(function (x) { return x.ppa; }));
+  var priceComparable = items.filter(function (x) { return x.pricePeriodKnown !== false; });
+  var minPrice = priceComparable.length ? Math.min.apply(null, priceComparable.map(function (x) { return x.price; })) : Infinity;
+  var unitComparable = items.filter(function (x) { return x.pricePeriodKnown !== false; });
+  var minPpa = unitComparable.length ? Math.min.apply(null, unitComparable.map(function (x) { return x.ppa; })) : Infinity;
   var minMetro = Math.min.apply(null, items.map(function (x) { return x.metro > 0 ? x.metro : Infinity; }));
   var maxScore = Math.max.apply(null, items.map(function (x) { return x.score; }));
 
   var rows = [
-    ["月租", function (x) { return "<b>¥" + fmt(x.price) + "</b>"; }, function (x) { return x.price === minPrice; }],
+    ["价格", function (x) { return "<b>¥" + fmt(x.price) + (x.pricePeriodKnown === false ? " RMB（周期待核实）" : " /月") + "</b>"; }, function (x) { return x.pricePeriodKnown !== false && x.price === minPrice; }],
     ["面积", function (x) { return x.size + " ㎡"; }, null],
-    ["每㎡单价", function (x) { return x.ppa.toFixed(1) + " 元"; }, function (x) { return x.ppa === minPpa; }],
+    ["每㎡单价", function (x) { return x.pricePeriodKnown === false ? "待核实" : x.ppa.toFixed(1) + " 元（按月租口径）"; }, function (x) { return x.pricePeriodKnown !== false && x.ppa === minPpa; }],
     ["户型", function (x) { return esc(x.layout) + " / " + esc(x.rentType); }, null],
     ["片区", function (x) { return esc(x.district) + " " + esc(x.zone); }, null],
-    ["楼层朝向", function (x) { return esc(x.floor) + " · " + esc(x.orientation) + "向"; }, null],
-    ["地铁", function (x) { return metroText(x.metro); }, function (x) { return x.metro > 0 && x.metro === minMetro; }],
-    ["性价比", function (x) { return x.score + " 分"; }, function (x) { return x.score === maxScore; }],
+    ["楼层朝向", function (x) { return esc(x.floor) + " · " + (x.orientation === "未核实" ? "朝向待核实" : esc(x.orientation) + "向"); }, null],
+    ["地铁", function (x) { return listingMetroText(x); }, function (x) { return x.metro > 0 && x.metro === minMetro; }],
+    ["性价比", function (x) { return x.pricePeriodKnown === false ? "待核实" : x.score + " 分"; }, function (x) { return x.pricePeriodKnown !== false && x.score === maxScore; }],
     ["标签", function (x) { return x.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join(" "); }, null]
   ];
 
@@ -2011,6 +2102,20 @@ function openCompare() {
   showModal(html);
 }
 
+function sourceMetaHTML(it) {
+  if (!it.sourcePlatform) return "";
+  return '<section style="margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--panel)">' +
+    '<b>来源与核验信息</b>' +
+    '<div class="sub" style="line-height:1.75;margin-top:8px">来源：' + esc(it.sourcePlatform) +
+    ' · 原始编号：' + esc(it.sourceListingId) +
+    ' · 截图整理日期：' + esc(it.sourceCheckedAt) + '</div>' +
+    '<div class="sub" style="line-height:1.75">押金：' + esc(it.deposit) + ' · 押付方式：' + esc(it.depositTerms) + '</div>' +
+    '<div class="sub" style="line-height:1.75">' + esc(it.sourceStatus) + '</div>' +
+    '<p style="font-size:12px;line-height:1.7;margin:8px 0">' + esc(it.sourceDescription) + '</p>' +
+    '<a href="' + esc(it.originalUrl) + '" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700">打开 Wellcee 原始房源 ↗</a>' +
+    '</section>';
+}
+
 function openDetail(id) {
   var it = LISTINGS.find(function (x) { return x.id === id; });
   if (!it) return;
@@ -2020,17 +2125,17 @@ function openDetail(id) {
       '<div class="sub">' + esc(it.district) + " · " + esc(it.zone) + " · 编号 " + it.id + "</div></div>" +
       '<button class="x" data-close>✕</button></div>' +
     '<div class="modal-body">' +
-      '<div class="price-row" style="margin-top:0"><span class="price">¥' + fmt(it.price) +
-        "<small>/月</small></span><span class=\"unit\">" + it.ppa.toFixed(1) + " 元/㎡ · 性价比 " + it.score +
-        "（" + scoreGrade(it.score) + "）</span></div>" +
+      '<div class="price-row" style="margin-top:0"><span class="price">' + listingPriceHTML(it) +
+        '</span><span class="unit">' + (it.pricePeriodKnown === false ? '租金计价周期待核实' : it.ppa.toFixed(1) + ' 元/㎡ · 性价比 ' + it.score + '（' + scoreGrade(it.score) + '）') + '</span></div>' +
       '<div class="kv">' +
         kv("户型", it.layout) + kv("出租方式", it.rentType) +
         kv("面积", it.size + " ㎡") + kv("楼层", it.floor) +
-        kv("朝向", it.orientation + "向") + kv("地铁", metroText(it.metro)) +
-        kv("押付参考", it.tags.indexOf("押一付一") >= 0 ? "押一付一" : "押二付一（可谈）") +
-        kv("性价比排名", "第 " + SCORE_RANK[it.id] + " 名 / 共 " + LISTINGS.length + " 套") +
-        kv("发布时间", it.updated + " 天前更新") +
+        kv("朝向", it.orientation === "未核实" ? "未提供" : it.orientation + "向") + kv("地铁", listingMetroText(it)) +
+        kv("押金", it.deposit || "待核实") + kv("押付方式", it.depositTerms || (it.tags.indexOf("押一付一") >= 0 ? "押一付一" : "待核实")) +
+        (it.pricePeriodKnown === false ? kv("计价周期", "原页面未明确，待核实") : kv("性价比排名", "第 " + SCORE_RANK[it.id] + " 名 / 共 " + LISTINGS.length + " 套")) +
+        (it.sourcePlatform ? "" : kv("发布时间", it.updated + " 天前更新")) +
       "</div>" +
+      sourceMetaHTML(it) +
       contactBox(it) +
       '<a class="addr-big" href="' + it.amap + '" target="_blank" rel="noopener">' +
         "📍 " + esc(it.addr) + "　·　在高德地图中导航 ↗</a>" +
@@ -2044,13 +2149,13 @@ function openDetail(id) {
       nearbyApartmentsHTML(it) +
       '<div class="tags" style="margin:12px 0 14px">' +
         it.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
-      '<div class="note">💡 议价提示：' + advice(it) + "</div>" +
+      '<div class="note">💡 议价提示：' + (it.pricePeriodKnown === false ? '请先向发布者确认价格计价周期和当前出租状态，再比较租金。' : advice(it)) + "</div>" +
       '<div class="modal-actions">' +
         '<button class="primary" data-copy="' + it.id + '">📋 复制房源信息</button>' +
         '<a class="btn-a" href="' + it.amap + '" target="_blank" rel="noopener">🧭 高德导航</a>' +
         '<button data-favmodal="' + it.id + '">' + (fav ? "♥ 取消收藏" : "♡ 收藏") + "</button>" +
         '<button data-cmp="' + it.id + '">' + (compare.indexOf(it.id) >= 0 ? "移出对比" : "加入对比") + "</button>" +
-        '<button data-official-listing="' + it.id + '">🏛 官方行情对照</button>' +
+        (it.pricePeriodKnown === false ? '' : '<button data-official-listing="' + it.id + '">🏛 官方行情对照</button>') +
       "</div>" +
     "</div>";
   showModal(html);
@@ -2264,12 +2369,14 @@ function toast(msg) {
 function exportCSV() {
   var items = applyFilters();
   if (!items.length) { toast("当前没有可导出的房源"); return; }
-  var head = ["编号", "行政区", "片区", "小区", "户型", "出租方式", "月租(元)", "面积(㎡)", "单价(元/㎡)", "楼层", "朝向", "地铁", "标签", "联系人", "电话", "微信", "地址", "性价比", "发布天数"];
+  var head = ["编号", "行政区", "片区", "小区", "户型", "出租方式", "页面价格(元)", "计价周期", "面积(㎡)", "单价(元/㎡)", "楼层", "朝向", "地铁", "标签", "联系人", "电话", "微信", "地址", "性价比", "发布天数", "来源平台", "原始房源编号", "原始链接", "核验状态"];
   var lines = [head.join(",")];
   items.forEach(function (x) {
-    var row = [x.id, x.district, x.zone, x.community, x.layout, x.rentType, x.price, x.size,
-      x.ppa.toFixed(1), x.floor, x.orientation, metroText(x.metro), x.tags.join("/"),
-      x.contact.name, x.contact.phone, x.contact.wechat, x.addr, x.score, x.updated];
+    var row = [x.id, x.district, x.zone, x.community, x.layout, x.rentType, x.price,
+      x.pricePeriodKnown === false ? "待核实" : "月租", x.size,
+      x.pricePeriodKnown === false ? "" : x.ppa.toFixed(1), x.floor, x.orientation, listingMetroText(x), x.tags.join("/"),
+      x.contact.name, x.contact.phone, x.contact.wechat, x.addr, x.pricePeriodKnown === false ? "待核实" : x.score,
+      x.updated || "", x.sourcePlatform || "", x.sourceListingId || "", x.originalUrl || "", x.sourceStatus || ""];
     lines.push(row.map(function (v) {
       var s = String(v);
       return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -2703,9 +2810,10 @@ document.addEventListener("click", function (e) {
   if (cp) {
     var it = LISTINGS.find(function (x) { return x.id === cp.dataset.copy; });
     copyText("【佛山租房】" + it.community + "｜" + it.district + it.zone + "｜" + it.layout + " " +
-      it.size + "㎡｜¥" + it.price + "/月｜" + it.floor + it.orientation + "向｜" +
-      metroText(it.metro) + "｜" + it.tags.join("、") + "\n" +
+      it.size + "㎡｜¥" + it.price + (it.pricePeriodKnown === false ? " RMB（计价周期待核实）" : "/月") + "｜" + it.floor + "｜" +
+      listingMetroText(it) + "｜" + it.tags.join("、") + "\n" +
       "地址：" + it.addr + "\n" +
+      (it.originalUrl ? "来源：" + it.sourcePlatform + "｜原始链接：" + it.originalUrl + "\n" : "") +
       ((it.contact.phone || it.contact.wechat)
         ? "房东：" + (it.contact.name || "房东") + "（" + it.role + "）" +
           (it.contact.phone ? " 电话 " + it.contact.phone : "") +
@@ -3092,6 +3200,7 @@ function rebuildListings() {
   RAW.forEach(function (r, i) {
     LISTINGS.push(makeListing(r, "FS" + String(i + 1).padStart(3, "0")));
   });
+  WELLCEE_RECORDS.forEach(function (rec) { LISTINGS.push(makeWellceeListing(rec)); });
   (store.get("fsr_custom", []) || []).forEach(function (c) {
     LISTINGS.push(makeListing(c.row, c.id));
   });
