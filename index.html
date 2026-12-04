@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d9488">
+<meta name="theme-color" content="#f2ede3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="佛山租房助手">
@@ -513,9 +513,190 @@
     .s-bar{grid-template-columns:64px 1fr 96px;font-size:12px}
   }
 
+  /* =========================================================
+     V3.0 视觉重设计 · 「扫楼手记」
+     纸本底色 + 石湾陶红 + 岭南釉绿，翻转卡片
+     ========================================================= */
+  :root{
+    --bg:#f2ede3; --panel:#fffcf6; --panel-2:#f8f3ea;
+    --text:#1f1b16; --muted:#6f675b; --line:#e3dac9;
+    --brand:#1f5c4d; --brand-2:#2b7a66; --brand-soft:#e3eee9;
+    --price:#b8432b; --gold:#c98a1b; --ok:#2f7d4f;
+    --ink:#1f1b16;
+    --shadow:0 1px 0 rgba(60,40,20,.04), 0 8px 22px -10px rgba(60,40,20,.18);
+    --radius:14px;
+    --serif:"Noto Serif SC","Source Han Serif SC","Source Han Serif CN","Songti SC","STSong","SimSun",serif;
+    --sans:"PingFang SC","HarmonyOS Sans SC","MiSans","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  html[data-theme="dark"]{
+    --bg:#14120f; --panel:#1d1a15; --panel-2:#18160f;
+    --text:#efe7d8; --muted:#a69c8b; --line:#332d24;
+    --brand:#6dbfa5; --brand-2:#8fd3bd; --brand-soft:#1d3029;
+    --price:#f08a6b; --gold:#e3b04b; --ok:#6fcf97; --ink:#efe7d8;
+    --shadow:0 1px 0 rgba(0,0,0,.3), 0 10px 24px -12px rgba(0,0,0,.6);
+  }
+  body{font-family:var(--sans);background:var(--bg);
+    background-image:radial-gradient(rgba(120,90,50,.06) 1px,transparent 1px);background-size:18px 18px}
+  html[data-theme="dark"] body{background-image:radial-gradient(rgba(255,240,210,.035) 1px,transparent 1px)}
+  ::selection{background:color-mix(in srgb,var(--price) 25%,transparent)}
+
+  /* ---------- 顶部公告 ---------- */
+  .notice-bar{position:relative;z-index:45;background:#f4c430;color:#1f1b16;border-bottom:2px solid #1f1b16}
+  .notice-bar::before,.notice-bar::after{content:"";position:absolute;top:0;bottom:0;width:22px;
+    background:repeating-linear-gradient(-45deg,#1f1b16 0 6px,transparent 6px 12px)}
+  .notice-bar::before{left:0}.notice-bar::after{right:0}
+  .notice-in{max-width:1300px;margin:0 auto;padding:9px 40px;display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:14px;font-weight:700;line-height:1.5;text-align:center}
+  .notice-tag{flex:none;background:#1f1b16;color:#f4c430;font-size:12px;font-weight:800;letter-spacing:2px;padding:2px 8px;border-radius:4px}
+  @media(max-width:560px){.notice-in{font-size:13px;padding:8px 30px;align-items:flex-start;text-align:left}.notice-bar::before,.notice-bar::after{width:14px}}
+
+  /* ---------- header ---------- */
+  header.top{background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid var(--line)}
+  .top-in{height:64px}
+  .brand{font-family:var(--serif);font-weight:900;font-size:19px;letter-spacing:1px}
+  .brand small{font-family:var(--sans);letter-spacing:2px;font-size:10.5px;text-transform:uppercase}
+  .logo{border-radius:50%;background:var(--price);box-shadow:none;font-family:var(--serif);font-weight:900;
+    border:2px solid var(--ink);outline:2px solid var(--price);outline-offset:-6px;width:38px;height:38px}
+  .icon-btn{border-radius:999px;background:transparent;color:var(--text);border-color:var(--line);font-weight:600}
+  .icon-btn:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  /* ---------- 示例数据提示 ---------- */
+  .demo-banner{background:var(--panel);border:1px dashed color-mix(in srgb,var(--gold) 60%,var(--line));color:var(--muted);border-radius:12px}
+  .demo-banner b{color:var(--gold)}
+  html[data-theme="dark"] .demo-banner{background:var(--panel);color:var(--muted);border-color:#5a4a26}
+  html[data-theme="dark"] .demo-banner b{color:var(--gold)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:34px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(28px,4.2vw,46px);line-height:1.15;letter-spacing:0;margin:0 0 10px}
+  .hero h1 em{color:var(--price);background:linear-gradient(transparent 62%,color-mix(in srgb,#f4c430 55%,transparent) 62%);padding:0 2px}
+  .hero p{font-size:14px;letter-spacing:.5px}
+  .hero-stats{gap:0;margin:22px 0 4px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .stat-chip{background:none;border:none;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 18px 12px 0;margin-right:18px;min-width:0}
+  .stat-chip:last-child{border-right:none}
+  .stat-chip b{font-family:var(--serif);font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+  .stat-chip span{font-size:11.5px;letter-spacing:.5px}
+
+  /* ---------- tabs ---------- */
+  .tabs{gap:4px;margin:22px 0 16px;border-bottom:1px solid var(--line);padding-bottom:0}
+  .tab{border-radius:0;padding:10px 14px;border:none;border-bottom:3px solid transparent;margin-bottom:-1px;color:var(--muted)}
+  .tab:hover{background:none;color:var(--text)}
+  .tab.on{background:none;color:var(--text);box-shadow:none;border-bottom-color:var(--price)}
+  .tab .badge{background:var(--price);color:#fff}
+
+  /* ---------- filters ---------- */
+  .filters{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);top:84px}
+  .f-label{color:var(--text);font-size:12.5px;letter-spacing:1px}
+  .search input,.price-inputs input,select.sort{background:var(--bg);border-color:var(--line);border-radius:999px}
+  .price-inputs input{border-radius:10px}
+  .search input:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
+  .chip{border-radius:999px;background:transparent;color:var(--text)}
+  .chip:hover{border-color:var(--ink);color:var(--text)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .btn-reset{border-radius:999px}
+
+  .toolbar{background:transparent;border:none;box-shadow:none;padding:0 0 4px;border-bottom:1px dashed var(--line);border-radius:0}
+  .toolbar .count b{font-family:var(--serif);font-size:20px;color:var(--price)}
+  .btn-sm{border-radius:999px;background:var(--panel);color:var(--text)}
+  .btn-sm:hover{border-color:var(--ink);color:var(--text)}
+  .btn-primary,.btn-sm.btn-primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn-primary:hover{background:var(--price);border-color:var(--price);color:#fff}
+
+  /* ---------- 翻转卡片 ---------- */
+  .cards{grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:16px;padding-top:6px}
+  .card{background:none;border:none;box-shadow:none;padding:0;perspective:1400px;display:block;transition:none}
+  .card:hover{transform:none}
+  .flip-inner{display:grid;height:100%;transition:transform .6s cubic-bezier(.2,.75,.25,1);transform-style:preserve-3d}
+  .card.flipped .flip-inner{transform:rotateY(180deg)}
+  .face{grid-area:1/1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;position:relative;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+  .card:not(.flipped):hover .front,.card.flipped:hover .back{border-color:color-mix(in srgb,var(--ink) 40%,var(--line));box-shadow:0 14px 30px -14px rgba(60,40,20,.35)}
+  .back{transform:rotateY(180deg);background:var(--panel-2)}
+  .card.picked .face{border-color:var(--price);box-shadow:0 0 0 2px color-mix(in srgb,var(--price) 30%,transparent),var(--shadow)}
+  .card.flipped .front,.card:not(.flipped) .back{pointer-events:none}
+  .front{cursor:pointer}
+  .back{cursor:pointer}
+
+  .f-head{padding:14px 14px 0;display:flex;align-items:flex-start;gap:8px}
+  .f-district{font-size:11px;font-weight:700;letter-spacing:1.5px;color:var(--muted)}
+  .f-district i{font-style:normal;display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--price);margin-right:6px;vertical-align:1px}
+  .f-title{padding:8px 14px 0;margin:0;font-family:var(--serif);font-weight:900;font-size:21px;line-height:1.25;letter-spacing:.5px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .f-sub{padding:2px 14px 0;font-size:12px;color:var(--muted)}
+  .f-price{padding:14px 14px 4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .f-price .price{font-family:var(--serif);font-size:34px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .f-price .price small{font-family:var(--sans);font-size:12px;font-weight:600}
+  .f-price .unit{font-size:11px;color:var(--muted)}
+  .f-specs{margin:8px 14px 0;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .f-specs div{padding:8px 0;text-align:center;border-right:1px dashed var(--line);min-width:0}
+  .f-specs div:last-child{border-right:none}
+  .f-specs b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  .f-specs span{font-size:10.5px;color:var(--muted);letter-spacing:1px}
+  .f-tags{padding:10px 14px 0;display:flex;flex-wrap:wrap;gap:5px}
+  .tag{background:transparent;border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));color:var(--brand);border-radius:999px;padding:1px 8px}
+  .tag.src{border-color:color-mix(in srgb,var(--gold) 60%,var(--line));color:var(--gold)}
+  .f-foot{margin-top:auto;padding:12px 14px 12px;display:flex;align-items:center;gap:8px}
+  .flip-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--text);
+    padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);transition:.15s;margin-left:auto}
+  .flip-btn:hover,.flip-btn:focus-visible{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .flip-btn svg{width:14px;height:14px}
+  .fav{color:color-mix(in srgb,var(--muted) 55%,transparent);margin-left:auto;border-radius:50%;width:32px;height:32px;font-size:17px}
+  .fav.on{color:var(--price)}
+
+  .b-head{padding:14px 14px 10px;border-bottom:1px dashed var(--line);display:flex;align-items:baseline;gap:8px}
+  .b-head h4{margin:0;font-family:var(--serif);font-weight:900;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .b-head .bp{font-family:var(--serif);font-weight:900;color:var(--price);font-size:16px;white-space:nowrap}
+  .b-body{padding:10px 14px 0;display:grid;gap:7px;font-size:12.5px}
+  .b-row{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:baseline}
+  .b-row .k{color:var(--muted);font-size:11.5px;letter-spacing:1px}
+  .b-row .v{min-width:0}
+  .back .addr{margin:0;white-space:normal;color:var(--brand);font-size:12.5px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--brand) 40%,transparent)}
+  .back .contact{margin:0;font-size:12.5px}
+  .b-score{padding:10px 14px 0}
+  .score{font-size:12px;font-weight:700}
+  .score-bar{width:90px;height:6px;background:var(--line)}
+  .score-bar i{background:linear-gradient(90deg,var(--gold),var(--price))}
+  .b-actions{margin-top:auto;padding:12px 14px;display:flex;gap:6px;align-items:center}
+  .b-actions button{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;font-weight:600;background:var(--panel);transition:.15s}
+  .b-actions button:hover{border-color:var(--ink)}
+  .b-actions button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .b-actions button.primary:hover{background:var(--price);border-color:var(--price);color:#fff}
+  .b-actions .flip-btn{height:32px;padding:0 11px}
+  @media (prefers-reduced-motion:reduce){.flip-inner{transition:none}}
+
+  /* ---------- 面板 / 弹窗 / 其他 ---------- */
+  .panel,.official-intro,.official-table-wrap{border-radius:var(--radius)}
+  .panel h2,.modal-head h3{font-family:var(--serif);font-weight:900;letter-spacing:.5px}
+  .modal-card{border-radius:18px;background:var(--panel)}
+  .modal-actions button.primary,.card-actions button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .bar-fill{background:linear-gradient(90deg,var(--brand),var(--brand-2))}
+  .rank li:nth-child(1) .no{background:var(--price);color:#fff}
+  .compare-bar{background:var(--ink);color:var(--bg)}
+  .compare-bar .lbl{color:var(--bg)}
+  footer.foot{border-top:2px solid var(--ink)}
+  footer.foot b{font-family:var(--serif)}
+  @media (max-width:520px){
+    .cards{grid-template-columns:1fr}
+    .hero-stats{display:grid;grid-template-columns:repeat(3,1fr)}
+    .stat-chip{margin-right:0;padding:10px 6px;border-right:none;border-bottom:1px dashed var(--line)}
+    .stat-chip b{font-size:19px}
+    .top-actions .icon-btn{padding:0 9px;font-size:12px}
+  }
+  @media (max-width:640px){
+    .top-in{height:auto;flex-wrap:wrap;gap:8px;padding:8px 0}
+    .brand{font-size:17px}
+    .brand small{display:none}
+    .logo{width:32px;height:32px;font-size:14px}
+    .top-actions{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:6px;scrollbar-width:none;padding-bottom:2px}
+    .top-actions::-webkit-scrollbar{display:none}
+    .top-actions .icon-btn{flex:none;white-space:nowrap;height:32px;padding:0 11px;font-size:12px}
+    .filters{top:auto}
+  }
 </style>
 </head>
 <body>
+<div class="notice-bar" role="note" aria-label="公告"><div class="notice-in"><span class="notice-tag">公告</span><span>本软件为扫楼软件只提供大概租房位置参考推荐还得去线下扫楼比较靠谱！！！！</span></div></div>
 <div class="static-fallback" id="staticFallback">
 <div class="s-topnote">⚠️ <b>静态预览版</b>：本页展示 94 套示例房源、2 条 Wellcee 截图整理记录及官方行情。Wellcee 两条记录的租金计价周期和当前出租状态仍待核实，不计入月租统计。完整筛选、搜索、收藏、对比和数据导入功能请在启用 JavaScript 的网页版本中使用。</div>
 <h1>佛山便宜租房 · 信息助手</h1>
@@ -1296,7 +1477,7 @@
         <div class="f-label">搜索</div>
         <div class="search">
           <span class="ic">🔍</span>
-          <input id="q" type="search" placeholder="小区 / 片区 / 标签，如：千灯湖" autocomplete="off">
+          <input id="q" type="search" placeholder="小区 / 片区 / 标签" autocomplete="off">
           <button class="clr" id="qClear" style="display:none">✕</button>
         </div>
       </div>
@@ -1911,35 +2092,86 @@ function applyFilters() {
 /* =========================================================
    6. 卡片渲染
    ========================================================= */
+var FLIPPED = new Set();
+var FLIP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>';
 function cardHTML(it) {
   var fav = favs.has(it.id);
   var picked = compare.indexOf(it.id) >= 0;
-  return '<article class="card' + (picked ? " picked" : "") + '" data-id="' + it.id + '">' +
-    '<div class="card-top"><div style="min-width:0">' +
-      '<h3>' + esc(it.community) + "</h3>" +
-      '<p class="sub">' + esc(it.district) + " · " + esc(it.zone) + " · " + esc(it.rentType) + "</p>" +
-    "</div>" +
-    '<button class="fav' + (fav ? " on" : "") + '" data-act="fav" title="收藏">♥</button></div>' +
-    '<a class="addr" href="' + it.amap + '" target="_blank" rel="noopener" title="在高德地图中查看并导航">📍 ' + esc(it.addr) + " ↗</a>" +
-    '<div class="price-row"><span class="price">' + listingPriceHTML(it) + "</span>" +
-      '<span class="unit">' + (it.pricePeriodKnown === false ? "计价周期未核实" : it.ppa.toFixed(1) + " 元/㎡") + "</span></div>" +
-    '<div class="meta"><span>' + esc(it.layout) + "</span><span>" + it.size + "㎡</span><span>" +
-      esc(it.floor) + "</span><span>" + (it.orientation === "未核实" ? "朝向待核实" : esc(it.orientation) + "向") + "</span><span>" + listingMetroText(it) + "</span></div>" +
-    '<div class="tags"><span class="role ' + roleClass(it.role) + '">' + esc(it.role) + "</span>" +
-      (it.sourcePlatform ? '<span class="tag">来源：' + esc(it.sourcePlatform) + '</span><span class="tag">状态：待核验</span>' : '') +
-      it.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
-    '<div class="contact">' + ((it.contact.phone || it.contact.wechat)
-      ? '👤 <b>' + esc(it.contact.name || "房东") + "</b> " +
-        (it.contact.phone ? esc(it.contact.phone) : "") +
-        (it.contact.phone && it.contact.wechat ? " · " : "") +
-        (it.contact.wechat ? "微信 " + esc(it.contact.wechat) : "")
-      : '<span class="c-none">👤 联系方式待录入 · 点详情添加</span>') + "</div>" +
-    '<div class="card-foot"><span class="score" title="综合月租(55%)、地铁距离(19%)、每㎡单价(14%)、配套标签(12%)计算">' +
-      (it.pricePeriodKnown === false ? '来源信息待核实' : '性价比 ' + it.score + '<span class="score-bar"><i style="width:' + it.score + '%"></i></span>') + '</span>' +
-      '<div class="card-actions"><button data-act="compare">' + (picked ? "已选" : "对比") + "</button>" +
-      '<button class="primary" data-act="detail">详情</button></div></div>' +
-  "</article>";
+  var flipped = FLIPPED.has(it.id);
+  var orient = it.orientation === "未核实" ? "待核实" : esc(it.orientation) + "向";
+  var hasContact = it.contact.phone || it.contact.wechat;
+  var tags = it.tags.slice(0, 3).map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") +
+    (it.tags.length > 3 ? '<span class="tag">+' + (it.tags.length - 3) + "</span>" : "");
+  var front =
+    '<div class="face front" aria-hidden="' + (flipped ? "true" : "false") + '">' +
+      '<div class="f-head"><span class="f-district"><i></i>' + esc(it.district) + " · " + esc(it.zone) + "</span>" +
+        '<button class="fav' + (fav ? " on" : "") + '" data-act="fav" title="收藏" aria-label="收藏" aria-pressed="' + fav + '"' + (flipped ? ' tabindex="-1"' : "") + '>♥</button></div>' +
+      '<h3 class="f-title" title="' + esc(it.community) + '">' + esc(it.community) + "</h3>" +
+      '<div class="f-sub">' + esc(it.rentType) + " · " + esc(it.role) + "</div>" +
+      '<div class="f-price"><span class="price">' + listingPriceHTML(it) + "</span>" +
+        '<span class="unit">' + (it.pricePeriodKnown === false ? "计价周期待核实" : it.ppa.toFixed(1) + " 元/㎡") + "</span></div>" +
+      '<div class="f-specs"><div><b>' + esc(it.layout) + "</b><span>户型</span></div><div><b>" + it.size + "㎡</b><span>面积</span></div><div><b>" +
+        listingMetroText(it).replace("距地铁 ", "") + "</b><span>距地铁</span></div></div>" +
+      '<div class="f-tags">' + (it.sourcePlatform ? '<span class="tag src">' + esc(it.sourcePlatform) + " · 待核验</span>" : "") + tags + "</div>" +
+      '<div class="f-foot"><span class="score">' + (it.pricePeriodKnown === false ? "来源待核实" : "性价比 " + it.score) + "</span>" +
+        '<button class="flip-btn" data-flip aria-label="翻到背面查看地址与操作"' + (flipped ? ' tabindex="-1"' : "") + ">" + FLIP_ICON + "翻面看详情</button></div>" +
+    "</div>";
+  var bt = flipped ? "" : ' tabindex="-1"';
+  var back =
+    '<div class="face back" aria-hidden="' + (flipped ? "false" : "true") + '">' +
+      '<div class="b-head"><h4>' + esc(it.community) + '</h4><span class="bp">' + listingPriceHTML(it) + "</span></div>" +
+      '<div class="b-body">' +
+        '<div class="b-row"><span class="k">地址</span><a class="addr v" href="' + it.amap + '" target="_blank" rel="noopener"' + bt + '>' + esc(it.addr) + " ↗</a></div>" +
+        '<div class="b-row"><span class="k">楼层</span><span class="v">' + esc(it.floor) + " · 朝向" + orient + "</span></div>" +
+        '<div class="b-row"><span class="k">交通</span><span class="v">' + listingMetroText(it) + "</span></div>" +
+        '<div class="b-row"><span class="k">标签</span><span class="v"><span class="role ' + roleClass(it.role) + '">' + esc(it.role) + "</span> " +
+          (it.tags.length ? esc(it.tags.join(" · ")) : "—") + "</span></div>" +
+        '<div class="b-row"><span class="k">联系</span><span class="v contact">' + (hasContact
+          ? "<b>" + esc(it.contact.name || "房东") + "</b> " + (it.contact.phone ? esc(it.contact.phone) : "") +
+            (it.contact.phone && it.contact.wechat ? " · " : "") + (it.contact.wechat ? "微信 " + esc(it.contact.wechat) : "")
+          : '<span class="c-none">待录入 · 在详情中添加</span>') + "</span></div>" +
+      "</div>" +
+      '<div class="b-score"><span class="score" title="综合月租(55%)、地铁距离(19%)、每㎡单价(14%)、配套标签(12%)计算">' +
+        (it.pricePeriodKnown === false ? "来源信息待核实" : "性价比 " + it.score + ' <span class="score-bar"><i style="width:' + it.score + '%"></i></span>') + "</span></div>" +
+      '<div class="b-actions"><button data-act="compare"' + bt + ">" + (picked ? "已选对比" : "加入对比") + "</button>" +
+        '<button class="primary" data-act="detail"' + bt + ">详情</button>" +
+        '<button class="flip-btn" data-flip aria-label="翻回正面"' + bt + ">" + FLIP_ICON + "翻回</button></div>" +
+    "</div>";
+  return '<article class="card' + (picked ? " picked" : "") + (flipped ? " flipped" : "") + '" data-id="' + it.id + '">' +
+    '<div class="flip-inner">' + front + back + "</div></article>";
 }
+
+function toggleFlip(card) {
+  var id = card.dataset.id;
+  if (FLIPPED.has(id)) FLIPPED.delete(id); else FLIPPED.add(id);
+  var it = LISTINGS.find(function (x) { return x.id === id; });
+  if (!it) return;
+  var tmp = document.createElement("div");
+  tmp.innerHTML = cardHTML(it);
+  var fresh = tmp.firstChild;
+  // 保留旧节点做动画：仅切换 class 与可聚焦状态
+  card.classList.toggle("flipped", FLIPPED.has(id));
+  var oldInner = card.querySelector(".flip-inner");
+  var newInner = fresh.querySelector(".flip-inner");
+  Array.prototype.forEach.call(oldInner.querySelectorAll(".face"), function (f, i) {
+    var nf = newInner.querySelectorAll(".face")[i];
+    f.setAttribute("aria-hidden", nf.getAttribute("aria-hidden"));
+    var oldF = f.querySelectorAll("a,button"), newF = nf.querySelectorAll("a,button");
+    Array.prototype.forEach.call(oldF, function (el, j) {
+      if (newF[j] && newF[j].hasAttribute("tabindex")) el.setAttribute("tabindex", "-1"); else el.removeAttribute("tabindex");
+    });
+  });
+  var target = card.querySelector(FLIPPED.has(id) ? ".back .flip-btn" : ".front .flip-btn");
+  if (target && document.activeElement && card.contains(document.activeElement)) target.focus({ preventScroll: true });
+}
+
+document.addEventListener("click", function (e) {
+  var card = e.target.closest && e.target.closest("#cards .card");
+  if (!card) return;
+  if (e.target.closest("[data-flip]")) { e.preventDefault(); toggleFlip(card); return; }
+  if (e.target.closest("a,button,input,select,textarea,[data-act]")) return;
+  toggleFlip(card);
+});
 
 function renderList(items) {
   $("#count").textContent = items.length;
@@ -3230,7 +3462,8 @@ try {
 <script>
 /* PWA 安装、离线缓存与跨设备数据备份 */
 (function () {
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  var swOk = false; try { swOk = 'serviceWorker' in navigator && !!navigator.serviceWorker; } catch (_) { swOk = false; }
+  if (swOk && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function (err) { console.warn('离线缓存注册失败', err); });
     });

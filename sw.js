@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foshan-rent-assistant-v4-official-v2.2';
+const CACHE_NAME = 'foshan-rent-assistant-v5-redesign-v3.0.2';
 const APP_FILES = [
   './',
   './index.html',
@@ -10,7 +10,8 @@ const APP_FILES = [
   './official-rent-data.js',
   './official-rent-data.json',
   './wellcee-listings.json',
-  './真实房源导入模板.csv'
+  './真实房源导入模板.csv',
+  './V3.0-视觉重设计说明.md'
 ];
 
 self.addEventListener('install', event => {
