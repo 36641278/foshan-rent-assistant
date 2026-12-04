@@ -1988,6 +1988,7 @@ function openDetail(id) {
           : "<span>地址只到小区级；录入坐标后，链接会精确打点</span>" +
             '<button data-editcoord="' + it.id + '">📍 录入坐标</button>') +
       "</div>" +
+      nearbyApartmentsHTML(it) +
       '<div class="tags" style="margin:12px 0 14px">' +
         it.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + "</div>" +
       '<div class="note">💡 议价提示：' + advice(it) + "</div>" +
@@ -1999,6 +2000,33 @@ function openDetail(id) {
       "</div>" +
     "</div>";
   showModal(html);
+}
+
+/* 周边公寓：使用高德公开地点搜索页，不伪造POI名称、评分或评论。
+   真实地点及评价由高德地图页面实时展示；精确POI API需后续配置授权Key与服务端代理。 */
+function amapSearchURL(keyword, it) {
+  var query = addressOf(it) + " 附近 " + keyword;
+  return "https://www.amap.com/search?query=" + encodeURIComponent(query) + "&city=440600";
+}
+function nearbyApartmentsHTML(it) {
+  var address = addressOf(it);
+  return '<section class="nearby-panel" style="margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">' +
+    '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">' +
+      '<div><b>🏢 周边公寓与配套</b><div class="sub" style="margin-top:4px">以房源位置为中心：' + esc(address) + '</div></div>' +
+      '<span class="tag">高德地图实时查询</span></div>' +
+    '<p class="sub" style="line-height:1.6;margin:10px 0">点击下方分类，在高德地图查看真实地点、距离及可用的用户评价。当前版本不展示未经核验的公寓名称、评分或评论。</p>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+      '<a class="btn-a" href="' + amapSearchURL("公寓", it) + '" target="_blank" rel="noopener">🏢 附近公寓</a>' +
+      '<a class="btn-a" href="' + amapSearchURL("长租公寓", it) + '" target="_blank" rel="noopener">🛏 长租公寓</a>' +
+      '<a class="btn-a" href="' + amapSearchURL("住宅小区", it) + '" target="_blank" rel="noopener">🏘 住宅小区</a>' +
+      '<a class="btn-a" href="' + amapSearchURL("地铁站", it) + '" target="_blank" rel="noopener">🚇 地铁站</a>' +
+      '<a class="btn-a" href="' + amapSearchURL("公交站", it) + '" target="_blank" rel="noopener">🚌 公交站</a>' +
+      '<a class="btn-a" href="' + amapSearchURL("超市", it) + '" target="_blank" rel="noopener">🛒 超市</a>' +
+      '<a class="btn-a" href="' + amapSearchURL("餐饮", it) + '" target="_blank" rel="noopener">🍜 餐饮</a>' +
+      '<a class="btn-a" href="' + amapSearchURL("医院", it) + '" target="_blank" rel="noopener">🏥 医疗</a>' +
+    '</div>' +
+    '<div class="sub" style="margin-top:10px">评价入口：进入高德对应地点详情后查看用户评价；评价内容、评分和地点状态以高德原页面为准。</div>' +
+    '</section>';
 }
 
 function kv(k, v) {
