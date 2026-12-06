@@ -33,6 +33,23 @@
       '.fsa-mvp-field textarea{min-height:82px;resize:vertical}.fsa-mvp-field input:focus,.fsa-mvp-field select:focus,.fsa-mvp-field textarea:focus{border-color:var(--brand,#0d9488);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand,#0d9488) 15%,transparent)}',
       '.fsa-mvp-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}.fsa-mvp-btn{border:1px solid var(--line,#e2eae7);background:var(--panel-2,#fbfdfc);color:var(--text,#12211d);border-radius:11px;padding:10px 14px;font-weight:700}.fsa-mvp-btn.primary{background:var(--brand,#0d9488);border-color:var(--brand,#0d9488);color:#fff}',
       '.fsa-mvp-note{font-size:12px;color:var(--muted,#6b7f79);background:var(--brand-soft,#e6f6f3);border:1px solid color-mix(in srgb,var(--brand,#0d9488) 20%,transparent);padding:10px 12px;border-radius:12px}',
+      '.fsa-mvp-note.warn{font-size:14px;font-weight:800;color:#b42318;background:#fef3f2;border:2px solid #f04438;border-radius:12px;padding:12px 14px;line-height:1.6;box-shadow:0 0 0 3px rgba(240,68,56,.15)}',
+      '#savePublish{min-width:140px;text-align:center;transition:background .2s,border-color .2s}',
+      '#savePublish[disabled]{background:#c9d6d2;border-color:#c9d6d2;color:#fff;cursor:not-allowed;box-shadow:none}',
+      '#savePublish.confirm{background:#b42318;border-color:#b42318;color:#fff}',
+      '.fsa-mvp-note.warn.reading{animation:fsaWarnPulse .9s ease-in-out infinite}',
+      '@keyframes fsaWarnPulse{0%,100%{box-shadow:0 0 0 3px rgba(240,68,56,.15)}50%{box-shadow:0 0 0 8px rgba(240,68,56,.45)}}',
+      '.fsa-upload{display:grid;gap:10px}',
+      '.fsa-upload-zone{display:block;border:1.5px dashed #9fb8b2;border-radius:12px;padding:14px 12px;text-align:center;color:var(--muted,#6b7f79);font-size:13px;cursor:pointer;background:var(--panel-2,#fbfdfc);transition:.15s;line-height:1.6}',
+      '.fsa-upload-zone small{font-size:11px}',
+      '.fsa-upload-zone:hover,.fsa-upload-zone.drag{border-color:var(--brand,#0d9488);background:var(--brand-soft,#e6f6f3);color:var(--brand,#0d9488)}',
+      '.fsa-upload-zone input{display:none}',
+      '.fsa-upload-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
+      '.fsa-upload-item{position:relative;aspect-ratio:1;border:1px solid var(--line,#e2eae7);border-radius:10px;overflow:hidden;background:#0e1a17}',
+      '.fsa-upload-item img,.fsa-upload-item video{width:100%;height:100%;object-fit:cover;display:block}',
+      '.fsa-upload-del{position:absolute;top:4px;right:4px;width:22px;height:22px;border:none;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:22px;padding:0;cursor:pointer}',
+      '.fsa-upload-tag{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:10px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.fsa-upload-item.video .fsa-upload-tag::before{content:"▶ "}',
       '.fsa-visit-item{border:1px solid var(--line,#e2eae7);border-radius:14px;padding:12px;display:grid;gap:6px;background:var(--panel-2,#fbfdfc)}',
       '.fsa-visit-item b{font-size:14px}.fsa-visit-item small{color:var(--muted,#6b7f79)}',
       '.fsa-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:12px;border:1px solid var(--line,#e2eae7);color:var(--muted,#6b7f79)}',
@@ -68,7 +85,7 @@
     var first = $('input,select,textarea,button.primary', card);
     if (first) setTimeout(function(){ first.focus(); }, 30);
   }
-  function closeModal() { var m = $('#fsaMvpMask'); if (m) m.classList.remove('show'); }
+  function closeModal() { var m = $('#fsaMvpMask'); if (m) m.classList.remove('show'); if (m && m._pubTimer) { clearInterval(m._pubTimer); m._pubTimer = null; } }
   function head(title, sub) {
     return '<div class="fsa-mvp-head"><div><h3>' + esc(title) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div><button class="fsa-mvp-x" data-mvp-close aria-label="关闭">✕</button></div>';
   }
@@ -201,12 +218,83 @@
         field('联系电话', input('pubPhone','inputmode="tel" maxlength="11" value="' + esc((session()||{}).phone || '') + '"')) +
         field('可入住时间', input('pubMovein','type="date" value="' + todayPlus(7) + '"')) +
         field('房源说明', textarea('pubDesc','补充楼层、电梯、朝向、水电、押金、是否实拍等。'), true) +
-      '</div><div class="fsa-mvp-note">提示：虚假房源、隔断违规房、引导站外转账会被下架并限制发布。</div>',
+        '<div class="fsa-upload full"><span style="font-size:12px;color:var(--muted,#6b7f79);font-weight:600">图片 / 视频附件</span>' +
+          '<label class="fsa-upload-zone" id="pubUploadZone">点击选择或拖拽到这里上传<small>支持图片、视频，最多 9 个，单个不超过 50MB</small><input type="file" id="pubFileInput" accept="image/*,video/*" multiple></label>' +
+          '<div class="fsa-upload-list" id="pubUploadList"></div></div>' +
+      '</div><div class="fsa-mvp-note warn">提示：一经发布虚假房源举报，抓到，永远拉入黑名单。</div>',
       '<button class="fsa-mvp-btn" data-mvp-close>取消</button><button class="fsa-mvp-btn primary" id="savePublish">提交审核</button>');
-    $('#savePublish').onclick = function () {
-      var rec = { id:'l_'+Date.now().toString(36), community:$('#pubCommunity').value.trim(), district:$('#pubDistrict').value, rentType:$('#pubRentType').value, price:Number($('#pubPrice').value||0), layout:$('#pubLayout').value.trim(), area:Number($('#pubArea').value||0), phone:($('#pubPhone').value||'').replace(/\D/g,''), movein:$('#pubMovein').value, desc:$('#pubDesc').value.trim(), status:'pending_review', createdAt:new Date().toISOString() };
-      if (!rec.community || !rec.price || !/^1[3-9]\d{9}$/.test(rec.phone)) { toast('请完善小区、月租和 11 位手机号'); return; }
-      saveRecord('my_listings', rec, 'listing.create'); closeModal(); toast('已提交到本地审核队列'); showWorkspace('publish');
+    var pubBtn = $('#savePublish'), pubMask = $('#fsaMvpMask'), pubLeft = 5, pubStage = 'edit', pubRec = null, pubFiles = [];
+    var pubInput = $('#pubFileInput'), pubZone = $('#pubUploadZone'), pubList = $('#pubUploadList');
+    function fmtSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+    function renderFiles() {
+      pubList.innerHTML = pubFiles.map(function (it, i) {
+        var isVideo = /^video\//.test(it.file.type);
+        var media = isVideo ? '<video src="' + it.url + '" muted></video>' : '<img src="' + it.url + '" alt="">';
+        return '<div class="fsa-upload-item' + (isVideo ? ' video' : '') + '">' + media +
+          '<span class="fsa-upload-tag">' + esc(it.file.name) + ' · ' + fmtSize(it.file.size) + '</span>' +
+          '<button type="button" class="fsa-upload-del" data-del="' + i + '" aria-label="删除">✕</button></div>';
+      }).join('');
+      pubZone.innerHTML = (pubFiles.length ? '继续添加附件（' + pubFiles.length + '/9）' : '点击选择或拖拽到这里上传') +
+        '<small>支持图片、视频，最多 9 个，单个不超过 50MB</small><input type="file" id="pubFileInput" accept="image/*,video/*" multiple>';
+      pubInput = $('#pubFileInput');
+      pubInput.onchange = function () { addFiles(pubInput.files); pubInput.value = ''; };
+    }
+    function addFiles(arr) {
+      Array.prototype.forEach.call(arr || [], function (f) {
+        if (!/^(image|video)\//.test(f.type)) { toast('只能上传图片或视频：' + f.name); return; }
+        if (f.size > 50 * 1048576) { toast('单个文件不能超过 50MB：' + f.name); return; }
+        if (pubFiles.length >= 9) { toast('最多上传 9 个附件'); return; }
+        pubFiles.push({ id: 'f_' + Date.now().toString(36) + '_' + pubFiles.length, file: f, url: URL.createObjectURL(f) });
+      });
+      renderFiles();
+    }
+    pubInput.onchange = function () { addFiles(pubInput.files); pubInput.value = ''; };
+    pubZone.ondragover = function (e) { e.preventDefault(); pubZone.classList.add('drag'); };
+    pubZone.ondragleave = function () { pubZone.classList.remove('drag'); };
+    pubZone.ondrop = function (e) { e.preventDefault(); pubZone.classList.remove('drag'); if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); };
+    pubList.onclick = function (e) {
+      var b = e.target.closest('[data-del]'); if (!b) return;
+      var i = +b.getAttribute('data-del');
+      URL.revokeObjectURL(pubFiles[i].url); pubFiles.splice(i, 1); renderFiles();
+    };
+    if (pubMask._pubTimer) { clearInterval(pubMask._pubTimer); pubMask._pubTimer = null; }
+    pubBtn.onclick = function () {
+      if (pubStage === 'reading') return;
+      if (pubStage === 'edit') {
+        pubRec = { id:'l_'+Date.now().toString(36), community:$('#pubCommunity').value.trim(), district:$('#pubDistrict').value, rentType:$('#pubRentType').value, price:Number($('#pubPrice').value||0), layout:$('#pubLayout').value.trim(), area:Number($('#pubArea').value||0), phone:($('#pubPhone').value||'').replace(/\D/g,''), movein:$('#pubMovein').value, desc:$('#pubDesc').value.trim(), status:'pending_review', createdAt:new Date().toISOString() };
+        if (!pubRec.community || !pubRec.price || !/^1[3-9]\d{9}$/.test(pubRec.phone)) { toast('请完善小区、月租和 11 位手机号'); return; }
+        pubStage = 'reading'; pubLeft = 5;
+        pubBtn.disabled = true; pubBtn.textContent = '请阅读提示 5 秒';
+        var pubNote = $('.fsa-mvp-note.warn');
+        if (pubNote) { pubNote.classList.add('reading'); pubNote.scrollIntoView({ behavior:'smooth', block:'center' }); }
+        pubMask._pubTimer = setInterval(function () {
+          pubLeft--;
+          if (pubLeft > 0) { pubBtn.textContent = '请阅读提示 ' + pubLeft + ' 秒'; return; }
+          clearInterval(pubMask._pubTimer); pubMask._pubTimer = null;
+          pubStage = 'ready'; pubBtn.disabled = false; pubBtn.textContent = '确认提交'; pubBtn.classList.add('confirm');
+        }, 1000);
+        return;
+      }
+      pubRec.attachments = pubFiles.map(function (it) { return { id: it.id, name: it.file.name, size: it.file.size, type: it.file.type }; });
+      var filesToSave = pubFiles.slice();
+      pubFiles.forEach(function (it) { URL.revokeObjectURL(it.url); });
+      saveRecord('my_listings', pubRec, 'listing.create'); closeModal(); toast(pubRec.attachments.length ? '已提交到本地审核队列，附件 ' + pubRec.attachments.length + ' 个已保存' : '已提交到本地审核队列'); showWorkspace('publish');
+      saveFiles(filesToSave);
+    };
+  }
+
+  function saveFiles(files) {
+    if (!files.length || !window.indexedDB) return;
+    var req = indexedDB.open('fsa_mvp_files', 1);
+    req.onupgradeneeded = function () { req.result.createObjectStore('files', { keyPath: 'id' }); };
+    req.onsuccess = function () {
+      var db = req.result;
+      try {
+        var tx = db.transaction('files', 'readwrite'), st = tx.objectStore('files');
+        files.forEach(function (it) { st.put({ id: it.id, name: it.file.name, type: it.file.type, size: it.file.size, createdAt: new Date().toISOString(), blob: it.file }); });
+        tx.oncomplete = function () { db.close(); };
+        tx.onerror = function () { db.close(); };
+      } catch (e) { db.close(); }
     };
   }
 
@@ -280,7 +368,7 @@
     if (tab==='contract') createBtn='<button class="fsa-mvp-btn primary" data-ws-new="contract">＋ 新建合同</button>';
     if (tab==='bill') createBtn='<button class="fsa-mvp-btn primary" data-ws-new="bill">＋ 记一笔账单</button>';
     var body='';
-    if (tab==='publish') body=miniList('my_listings','暂无发布记录。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.community)+'</b>'+statusPill(v.status)+'</div><small>'+esc(v.district+' · '+v.rentType+' · ¥'+v.price+' · '+v.phone)+'</small><small>'+esc(v.desc||'')+'</small></div>'; });
+    if (tab==='publish') body=miniList('my_listings','暂无发布记录。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.community)+'</b>'+statusPill(v.status)+'</div><small>'+esc(v.district+' · '+v.rentType+' · ¥'+v.price+' · '+v.phone)+'</small><small>'+esc(v.desc||'')+'</small>'+(v.attachments&&v.attachments.length?'<small>附件 '+v.attachments.length+' 个：'+esc(v.attachments.map(function(a){return a.name;}).join('、'))+'</small>':'')+'</div>'; });
     if (tab==='contract') body=miniList('contracts','暂无合同草稿。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.ref)+'</b>'+statusPill(v.status)+'</div><small>'+esc('月租¥'+v.price+' 押金¥'+v.deposit+' '+v.start+' 至 '+v.end)+'</small></div>'; });
     if (tab==='bill') body=miniList('bills','暂无账单。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.type)+' ¥'+esc(v.amount)+'</b>'+statusPill(v.status)+'</div><small>'+esc('应付 '+v.due+(v.note?' · '+v.note:''))+'</small></div>'; });
     if (tab==='report') body=miniList('reports','暂无举报。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.community||v.type)+'</b>'+statusPill(v.status)+'</div><small>'+esc(v.type+(v.phone?' · '+v.phone:''))+'</small><small>'+esc(v.detail||'')+'</small></div>'; });

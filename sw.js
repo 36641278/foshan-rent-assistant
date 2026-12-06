@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foshan-rent-assistant-v27-metro-stations';
+const CACHE_NAME = 'foshan-rent-assistant-v35-listing-sample';
 const CACHE_PREFIX = 'foshan-rent-assistant-';
 const APP_FILES = [
   './',

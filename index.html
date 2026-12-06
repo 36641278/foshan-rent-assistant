@@ -61,7 +61,7 @@
   .icon-btn{
     height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);
     background:var(--panel);color:var(--muted);display:inline-flex;align-items:center;gap:6px;
-    font-size:13px;transition:.15s;
+    font-size:13px;transition:.15s;white-space:nowrap;flex:none;
   }
   .icon-btn:hover{color:var(--brand);border-color:var(--brand);background:var(--brand-soft)}
 
@@ -233,21 +233,6 @@
   }
   .imp-text:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent)}
   .imp-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
-  .imp-count{font-size:12.5px;color:var(--muted);margin:8px 0 6px}
-  .imp-table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
-  .imp-table th{
-    font-size:11px;color:var(--muted);text-align:left;padding:6px 5px;
-    border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap;
-  }
-  .imp-table td{
-    padding:6px 5px;border-bottom:1px solid var(--line);
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  }
-  .imp-table td button{
-    font-size:11px;color:var(--price);border:1px solid var(--line);border-radius:6px;
-    padding:1px 7px;background:transparent;
-  }
-  .imp-table td button:hover{border-color:var(--price)}
   /* 联系方式盒 */
   .cbox{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:12px}
   .c-main{font-size:13.5px;font-weight:600;margin-bottom:8px}
@@ -762,7 +747,6 @@
 <div class="s-sub">94 套示例房源 + 2 条 Wellcee 截图整理房源 · 覆盖佛山五区 · 双击用浏览器打开可交互筛选</div>
 <div class="s-stats">
 <div class="s-stat"><b>94 套</b><span>示例房源</span></div>
-<div class="s-stat"><b>2 条</b><span>Wellcee截图记录</span></div>
 <div class="s-stat"><b>¥320</b><span>全市最低月租</span></div>
 <div class="s-stat"><b>¥780</b><span>租金中位数</span></div>
 <div class="s-stat"><b>49 套</b><span>800 元以下</span></div>
@@ -1498,7 +1482,7 @@
       <div>佛山便宜租房<small>FOSHAN RENT FINDER · 手机电脑通用版</small></div>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="importBtn" title="粘贴文本导入房源">📥 导入房源</button>
+      <button class="icon-btn" id="importBtn" title="提供房源样本">📥 提供房源样本</button>
       <button class="icon-btn" id="backupBtn" title="备份或恢复本机数据">💾 备份</button>
       <button class="icon-btn" id="installBtn" title="安装到设备">📲 安装</button>
       <input id="backupFile" type="file" accept="application/json,.json" hidden>
@@ -2058,17 +2042,12 @@ function renderHero() {
   var comparable = LISTINGS.filter(function (x) { return x.pricePeriodKnown !== false; });
   var prices = comparable.map(function (x) { return x.price; }).sort(function (a, b) { return a - b; });
   var mid = prices[Math.floor(prices.length / 2)];
-  var zones = {};
-  LISTINGS.forEach(function (x) { if (x.zone !== "片区待核实") zones[x.zone] = 1; });
   var under800 = comparable.filter(function (x) { return x.price <= 800; }).length;
-  var wellceeCount = LISTINGS.filter(function (x) { return x.sourcePlatform === "Wellcee"; }).length;
   $("#heroStats").innerHTML =
     chip(LISTINGS.length + " 条", "房源记录") +
-    chip(wellceeCount + " 条", "Wellcee截图记录") +
     chip("¥" + fmt(prices[0]), "最低已确认月租", true) +
     chip("¥" + fmt(mid), "已确认月租中位数") +
-    chip(under800 + " 套", "已确认月租800元以下") +
-    chip(Object.keys(zones).length + " 个", "已识别片区");
+    chip(under800 + " 套", "已确认月租800元以下");
 }
 function chip(v, k, hot) {
   return '<div class="stat-chip' + (hot ? " hot" : "") + '"><b>' + v + "</b><span>" + k + "</span></div>";
@@ -3071,14 +3050,6 @@ document.addEventListener("click", function (e) {
   var tab = t.closest(".tab");
   if (tab) { showView(tab.dataset.view); return; }
 
-  // 导入预览：删除某行
-  var dli = t.closest("[data-delimp]");
-  if (dli) {
-    pendingRows.splice(parseInt(dli.dataset.delimp, 10), 1);
-    renderPreview();
-    return;
-  }
-
   // 坐标：录入 / 保存 / 清除
   var ecd = t.closest("[data-editcoord]");
   if (ecd) { openCoordEditor(ecd.dataset.editcoord); return; }
@@ -3257,7 +3228,7 @@ $("#aboutBtn").addEventListener("click", function () {
         "改完保存，刷新页面就能看到新数据。" +
       "</div>" +
       '<div class="note" style="margin-bottom:12px">' +
-        "<b>导入自己的房源：</b>点右上角「📥 导入房源」，把房源文案或表格整段粘进去 → 解析预览 → 确认导入。" +
+        "<b>提供房源样本：</b>点右上角「📥 提供房源样本」，把房源文案或表格整段粘进去。" +
         "支持「区|片区|小区|户型|出租方式|月租|面积|…」这种竖线分隔的多行数据，也支持直接粘聊天/网页文案自动提取。" +
         "导入的记录只存本机，可一键清空，不影响示例数据。" +
       "</div>" +
@@ -3287,7 +3258,7 @@ document.addEventListener("keydown", function (e) {
 $("#modal").addEventListener("click", function (e) { if (e.target.id === "modal") closeModal(); });
 
 /* =========================================================
-   12. 粘贴导入房源
+   12. 提供房源样本
    ========================================================= */
 var TAG_VOCAB = ["押一付一", "免中介费", "近地铁", "带家电", "拎包入住", "有电梯",
   "可短租", "民水民电", "独立阳台", "独卫", "采光好", "新装修", "包物业"];
@@ -3440,12 +3411,9 @@ function parseImport(text) {
   return { rows: rows, mode: "free", dropped: failed };
 }
 
-var pendingRows = [];
-
 function openImport() {
-  pendingRows = [];
   showModal(
-    '<div class="modal-head"><div><h3>粘贴导入房源</h3>' +
+    '<div class="modal-head"><div><h3>提供房源样本</h3>' +
       '<div class="sub">支持整行结构化数据，也支持直接粘聊天 / 网页文案</div></div>' +
       '<button class="x" data-close>✕</button></div>' +
     '<div class="modal-body">' +
@@ -3458,10 +3426,7 @@ function openImport() {
       '<textarea id="impText" class="imp-text" placeholder="禅城区|祖庙|东华里|单间|城中村|850|20|中楼层|南|300|押一付一|近地铁|2|陈先生|13812345678|chen_fs"></textarea>' +
       '<div class="imp-tools">' +
         '<button class="btn-sm" id="impTemplate">填一行示例</button>' +
-        '<button class="btn-sm" id="impParse">解析预览</button>' +
-        '<button class="btn-sm" id="impClear">清空已导入</button>' +
       "</div>" +
-      '<div id="impPreview"></div>' +
       '<div class="modal-actions" id="impActions" style="display:none">' +
         '<button class="primary" id="impDo">确认导入</button>' +
         '<button data-close>取消</button>' +
@@ -3475,76 +3440,30 @@ function openImport() {
       "南海区|桂城|叠滘村|1室1厅|整租|950|35|中楼层|南|600|带家电|免中介费|3|梁女士|13987654321|liang_fs"
     ].join("\n");
   };
-  $("#impParse").onclick = function () {
-    var res = parseImport($("#impText").value);
-    pendingRows = res.rows;
-    renderPreview(res);
-  };
-  $("#impClear").onclick = clearImports;
   $("#impDo").onclick = doImport;
 }
 
-function renderPreview(res) {
-  var box = $("#impPreview");
-  res = res || { rows: pendingRows, mode: "structured", dropped: 0 };
-  if (!pendingRows.length) {
-    box.innerHTML = '<div class="note">没解析出房源。检查：有没有粘内容？月租是不是写成了「1200 元/月」这种？</div>';
-    $("#impActions").style.display = "none";
+function doImport() {
+  var res = parseImport($("#impText").value);
+  if (!res.rows.length) {
+    toast("没解析出房源。检查：有没有粘内容？月租是不是写成了「1200 元/月」这种？");
     return;
   }
-  var html = '<div class="imp-count">解析出 <b>' + pendingRows.length + "</b> 条" +
-    (res.dropped ? "，跳过 " + res.dropped + " 条（缺月租或面积）" : "") +
-    (res.mode === "free" ? " · 自动提取模式，请核对" : "") + "</div>" +
-    '<table class="imp-table"><thead><tr><th>小区</th><th>区 / 片区</th><th>户型</th><th>月租</th><th>面积</th><th>联系方式</th><th></th></tr></thead><tbody>';
-  pendingRows.forEach(function (r, i) {
-    var c = String(r[12] || "").split("|");
-    html += "<tr><td>" + esc(r[2]) + "</td><td>" + esc(r[0] + " · " + r[1]) + "</td><td>" + esc(r[3]) +
-      "</td><td>¥" + fmt(r[5]) + "</td><td>" + r[6] + "㎡</td><td>" +
-      esc([c[0], c[1], c[2]].filter(Boolean).join(" · ")) + "</td>" +
-      '<td><button data-delimp="' + i + '">删</button></td></tr>';
-  });
-  html += "</tbody></table>";
-  box.innerHTML = html;
-  $("#impActions").style.display = "";
-}
-
-function doImport() {
-  if (!pendingRows.length) return;
   var saved = store.get("fsr_custom", []) || [];
   var stamp = Date.now().toString(36).toUpperCase();
-  pendingRows.forEach(function (row, i) {
+  res.rows.forEach(function (row, i) {
     saved.push({ id: "IM" + stamp + i, row: row });
   });
   store.set("fsr_custom", saved);
-  pendingRows = [];
   rebuildListings();
   refreshDerived();
   closeModal();
   renderHero();
   renderFilters();
   render();
-  toast("已导入，当前共 " + LISTINGS.length + " 套");
-}
-
-function clearImports() {
-  var saved = store.get("fsr_custom", []) || [];
-  if (!saved.length) { toast("还没有导入过房源"); return; }
-  if (window.confirm && !window.confirm("清空已导入的 " + saved.length + " 条房源？示例数据不受影响")) return;
-  saved.forEach(function (c) { delete contacts[c.id]; delete coords[c.id]; });
-  store.set("fsr_custom", []);
-  store.set("fsr_contacts", contacts);
-  store.set("fsr_coords", coords);
-  rebuildListings();
-  refreshDerived();
-  pendingRows = [];
-  renderHero();
-  renderFilters();
-  render();
-  var box = $("#impPreview");
-  if (box) box.innerHTML = "";
-  var acts = $("#impActions");
-  if (acts) acts.style.display = "none";
-  toast("已清空导入房源，剩 " + LISTINGS.length + " 套示例");
+  toast("已导入 " + res.rows.length + " 条" +
+    (res.dropped ? "，跳过 " + res.dropped + " 条（缺月租或面积）" : "") +
+    "，当前共 " + LISTINGS.length + " 套");
 }
 
 /* 重建 LISTINGS：示例数据 + 已导入 + 本机保存的联系方式/坐标 */
@@ -3561,7 +3480,7 @@ function rebuildListings() {
     if (contacts[it.id]) it.contact = contacts[it.id];
     if (coords[it.id]) it.coord = coords[it.id];
   });
-  // 清理指向已删除房源（例如清空导入数据后）的收藏、对比与翻面状态，避免渲染时报错
+  // 清理指向不存在房源的收藏、对比与翻面状态，避免渲染时报错
   var alive = {};
   LISTINGS.forEach(function (it) { alive[it.id] = 1; });
   compare = compare.filter(function (id) { return !!alive[id]; });
