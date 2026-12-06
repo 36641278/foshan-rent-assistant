@@ -2,26 +2,45 @@
   "id": "./",
   "name": "佛山租房助手",
   "short_name": "佛山租房",
-  "description": "佛山租房信息筛选、收藏、对比与管理工具",
+  "description": "佛山租房信息筛选、收藏、对比与管理工具，手机、平板、电脑通用。",
   "lang": "zh-CN",
+  "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
   "background_color": "#f2ede3",
   "theme_color": "#f2ede3",
+  "categories": ["house_and_home", "productivity"],
+  "launch_handler": { "client_mode": "focus-existing" },
+  "prefer_related_applications": false,
   "icons": [
+    { "src": "icons/icon-192-v302.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-v302.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
     {
-      "src": "icons/icon-192-v302.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "name": "发布房源",
+      "short_name": "发布",
+      "description": "发布一套新房源",
+      "url": "./index.html?action=publish",
+      "icons": [{ "src": "icons/icon-192-v302.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "src": "icons/icon-512-v302.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "name": "我的工作台",
+      "short_name": "我的",
+      "description": "查看我的发布、合同、账单与举报",
+      "url": "./index.html?action=workspace",
+      "icons": [{ "src": "icons/icon-192-v302.png", "sizes": "192x192", "type": "image/png" }]
     }
+  ],
+  "screenshots": [
+    { "src": "icons/screenshots/phone-home.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "首页与房源统计" },
+    { "src": "icons/screenshots/phone-list.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "房源卡片列表" },
+    { "src": "icons/screenshots/tablet-home.png", "sizes": "2048x1536", "type": "image/png", "form_factor": "wide", "label": "平板端筛选与列表" },
+    { "src": "icons/screenshots/desktop-home.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "电脑端首页" }
   ]
 }

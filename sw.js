@@ -1,11 +1,14 @@
-const CACHE_NAME = 'foshan-rent-assistant-v35-listing-sample';
+const CACHE_NAME = 'foshan-rent-assistant-v40-app-store-ready';
 const CACHE_PREFIX = 'foshan-rent-assistant-';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './icons/icon-32.png',
   './icons/icon-192-v302.png',
   './icons/icon-512-v302.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
   './icons/apple-touch-icon-v302.png',
   './assets/mvp.js',
   './assets/train.png',
