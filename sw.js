@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foshan-rent-assistant-v7-pwa-fallback-v3.1-preview';
+const CACHE_NAME = 'foshan-rent-assistant-v14-official-notes-removed-v3.3-preview';
 const CACHE_PREFIX = 'foshan-rent-assistant-';
 const APP_FILES = [
   './',
@@ -7,6 +7,7 @@ const APP_FILES = [
   './icons/icon-192-v302.png',
   './icons/icon-512-v302.png',
   './icons/apple-touch-icon-v302.png',
+  './assets/mvp.js',
   './official-rent-data.js',
   './official-rent-data.json',
   './wellcee-listings.json'
