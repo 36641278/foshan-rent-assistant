@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foshan-rent-assistant-v14-official-notes-removed-v3.3-preview';
+const CACHE_NAME = 'foshan-rent-assistant-v27-metro-stations';
 const CACHE_PREFIX = 'foshan-rent-assistant-';
 const APP_FILES = [
   './',
@@ -8,6 +8,8 @@ const APP_FILES = [
   './icons/icon-512-v302.png',
   './icons/apple-touch-icon-v302.png',
   './assets/mvp.js',
+  './assets/train.png',
+  './assets/route.png',
   './official-rent-data.js',
   './official-rent-data.json',
   './wellcee-listings.json'
@@ -37,6 +39,25 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // HTML navigations: network-first so edits always show up.
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          const copy = response.clone();
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, copy);
+        }
+        return response;
+      } catch (e) {
+        const cached = await caches.match(request);
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
+
   event.respondWith((async () => {
     const cached = await caches.match(request);
     if (cached) return cached;
@@ -50,12 +71,6 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (error) {
-      // Only document navigations may fall back to the app shell.
-      // Images, icons, scripts, stylesheets and data must not receive HTML.
-      if (request.mode === 'navigate') {
-        const appShell = await caches.match('./index.html');
-        if (appShell) return appShell;
-      }
       return Response.error();
     }
   })());

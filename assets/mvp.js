@@ -105,7 +105,7 @@
     if (t.id === 'mvpLoginBtn') { showLogin(); return; }
     if (t.id === 'mvpSendCode') {
       var phone = ($('#mvpPhone') && $('#mvpPhone').value || '').replace(/\D/g, '');
-      if (!/^1\d{10}$/.test(phone)) { toast('请输入正确的 11 位手机号'); return; }
+      if (!/^1[3-9]\d{9}$/.test(phone)) { toast('请输入正确的 11 位手机号'); return; }
       var code = String(Math.floor(100000 + Math.random() * 900000));
       store('pending_code', { phone: phone, code: code, exp: Date.now() + 5 * 60 * 1000 });
       toast('演示验证码：' + code + '（5 分钟内有效）');
@@ -115,7 +115,7 @@
       var phone = ($('#mvpPhone') && $('#mvpPhone').value || '').replace(/\D/g, '');
       var code = ($('#mvpCode') && $('#mvpCode').value || '').trim();
       var pending = store('pending_code');
-      if (!/^1\d{10}$/.test(phone)) { toast('请输入正确的手机号'); return; }
+      if (!/^1[3-9]\d{9}$/.test(phone)) { toast('请输入正确的手机号'); return; }
       if (!pending || pending.phone !== phone || pending.code !== code || pending.exp < Date.now()) { toast('验证码不正确或已过期'); return; }
       store('session', { phone: phone, name: '租客', createdAt: new Date().toISOString() });
       store('pending_code', null);
@@ -146,7 +146,7 @@
           '<a href="' + esc(it.amap) + '" target="_blank" rel="noopener">在高德地图中打开 ↗</a></div>' +
         '<div class="fsa-visit-item"><b>扫楼小贴士</b>' +
           '<small>① 到楼栋门口、公告栏找“招租 / 出租”广告；</small>' +
-          '<small>② 问保安、物业或一楼便利店老板，常有整栋房源信息；</small>' +
+          '<small>② 问保安或者物业，有一定概率知道租房信息；</small>' +
           '<small>③ 拨打广告电话，确认租金、押金和是否还有空房；</small>' +
           '<small>④ 实地看房、核验房东身份后再谈钱。</small></div>' +
         '<div class="fsa-mvp-note">安全提醒：未实地看房前，不要支付定金、押金或任何“留房费”。</div>' +
@@ -205,7 +205,7 @@
       '<button class="fsa-mvp-btn" data-mvp-close>取消</button><button class="fsa-mvp-btn primary" id="savePublish">提交审核</button>');
     $('#savePublish').onclick = function () {
       var rec = { id:'l_'+Date.now().toString(36), community:$('#pubCommunity').value.trim(), district:$('#pubDistrict').value, rentType:$('#pubRentType').value, price:Number($('#pubPrice').value||0), layout:$('#pubLayout').value.trim(), area:Number($('#pubArea').value||0), phone:($('#pubPhone').value||'').replace(/\D/g,''), movein:$('#pubMovein').value, desc:$('#pubDesc').value.trim(), status:'pending_review', createdAt:new Date().toISOString() };
-      if (!rec.community || !rec.price || !/^1\d{10}$/.test(rec.phone)) { toast('请完善小区、月租和 11 位手机号'); return; }
+      if (!rec.community || !rec.price || !/^1[3-9]\d{9}$/.test(rec.phone)) { toast('请完善小区、月租和 11 位手机号'); return; }
       saveRecord('my_listings', rec, 'listing.create'); closeModal(); toast('已提交到本地审核队列'); showWorkspace('publish');
     };
   }
@@ -249,19 +249,6 @@
     $('#saveBill').onclick=function(){ var rec={ id:'b_'+Date.now().toString(36), type:$('#billType').value, amount:Number($('#billAmount').value||0), due:$('#billDue').value, status:$('#billStatus').value, note:$('#billNote').value.trim(), createdAt:new Date().toISOString() }; if(!rec.amount||!rec.due){toast('请填写金额和应付日期');return;} saveRecord('bills',rec,'bill.create'); closeModal(); toast('账单已保存'); showWorkspace('bill'); };
   }
 
-  function showRepair() {
-    if (!needLogin('提交报修')) return;
-    recordShell('报修', '正式版可推送房东/物业并跟踪处理状态。', 
-      '<div class="fsa-mvp-grid">' +
-        field('报修项目', select('repItem',['水管/水龙头','电路/灯具','门窗','家电','网络','墙面/地面','其他'])) +
-        field('紧急程度', select('repUrgent',['普通','较急','紧急'])) +
-        field('期望上门日期', input('repDate','type="date" value="'+todayPlus(1)+'"')) +
-        field('问题描述', textarea('repDesc','请描述位置、故障现象、是否影响居住安全。'), true) +
-      '</div>',
-      '<button class="fsa-mvp-btn" data-mvp-close>取消</button><button class="fsa-mvp-btn primary" id="saveRepair">提交报修</button>');
-    $('#saveRepair').onclick=function(){ var rec={ id:'rp_'+Date.now().toString(36), item:$('#repItem').value, urgent:$('#repUrgent').value, date:$('#repDate').value, desc:$('#repDesc').value.trim(), status:'open', createdAt:new Date().toISOString() }; if(!rec.desc){toast('请描述报修问题');return;} saveRecord('repairs',rec,'repair.create'); closeModal(); toast('报修已提交'); showWorkspace('repair'); };
-  }
-
   function showReport(id) {
     var it = listingById(id);
     recordShell('举报房源', it ? (it.community + ' · ' + it.district + ' ' + it.zone) : '举报问题内容', 
@@ -281,26 +268,28 @@
 
   function showWorkspace(tab) {
     var tabs = [
-      ['publish','发布'],['contract','合同'],['bill','账单'],['repair','报修'],['report','举报']
+      ['publish','发布'],['contract','合同'],['bill','账单'],['report','举报']
     ];
     var counts = {
       publish:(store('my_listings')||[]).length,
-      contract:(store('contracts')||[]).length, bill:(store('bills')||[]).length, repair:(store('repairs')||[]).length,
+      contract:(store('contracts')||[]).length, bill:(store('bills')||[]).length,
       report:(store('reports')||[]).length
     };
     var nav = tabs.map(function(t){ return '<button class="fsa-mvp-btn ' + (tab===t[0]?'primary':'') + '" data-ws="'+t[0]+'">'+t[1]+' '+(counts[t[0]]||0)+'</button>'; }).join('');
+    var createBtn = '';
+    if (tab==='contract') createBtn='<button class="fsa-mvp-btn primary" data-ws-new="contract">＋ 新建合同</button>';
+    if (tab==='bill') createBtn='<button class="fsa-mvp-btn primary" data-ws-new="bill">＋ 记一笔账单</button>';
     var body='';
     if (tab==='publish') body=miniList('my_listings','暂无发布记录。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.community)+'</b>'+statusPill(v.status)+'</div><small>'+esc(v.district+' · '+v.rentType+' · ¥'+v.price+' · '+v.phone)+'</small><small>'+esc(v.desc||'')+'</small></div>'; });
     if (tab==='contract') body=miniList('contracts','暂无合同草稿。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.ref)+'</b>'+statusPill(v.status)+'</div><small>'+esc('月租¥'+v.price+' 押金¥'+v.deposit+' '+v.start+' 至 '+v.end)+'</small></div>'; });
     if (tab==='bill') body=miniList('bills','暂无账单。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.type)+' ¥'+esc(v.amount)+'</b>'+statusPill(v.status)+'</div><small>'+esc('应付 '+v.due+(v.note?' · '+v.note:''))+'</small></div>'; });
-    if (tab==='repair') body=miniList('repairs','暂无报修。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.item)+'</b>'+statusPill(v.status)+'</div><small>'+esc(v.urgent+' · '+v.date)+'</small><small>'+esc(v.desc||'')+'</small></div>'; });
     if (tab==='report') body=miniList('reports','暂无举报。', function(v){ return '<div class="fsa-visit-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(v.community||v.type)+'</b>'+statusPill(v.status)+'</div><small>'+esc(v.type+(v.phone?' · '+v.phone:''))+'</small><small>'+esc(v.detail||'')+'</small></div>'; });
-    recordShell('我的租房工作台', '本地数据总览；接后端后这里会变成真正的个人中心。', '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+nav+'</div>'+body, '<button class="fsa-mvp-btn primary" data-mvp-close>关闭</button>');
+    recordShell('我的租房工作台', '本地数据总览；接后端后这里会变成真正的个人中心。', '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+nav+'</div>'+(createBtn?'<div style="margin-bottom:12px">'+createBtn+'</div>':'')+body, '<button class="fsa-mvp-btn primary" data-mvp-close>关闭</button>');
   }
 
   function refreshWorkspaceBadge() {
     var b=$('#mvpWorkspaceBtn'); if(!b) return;
-    var total=(store('my_listings')||[]).length+(store('contracts')||[]).length+(store('bills')||[]).length+(store('repairs')||[]).length+(store('reports')||[]).length;
+    var total=(store('my_listings')||[]).length+(store('contracts')||[]).length+(store('bills')||[]).length+(store('reports')||[]).length;
     b.textContent='☰ 我的'+(total?' '+total:'');
   }
 
@@ -309,6 +298,8 @@
     if (t.id==='mvpPublishBtn') { showPublish(); return; }
     if (t.id==='mvpWorkspaceBtn') { showWorkspace('publish'); return; }
     var ws=t.closest && t.closest('[data-ws]'); if (ws) { showWorkspace(ws.getAttribute('data-ws')); return; }
+    var wsNew=t.closest && t.closest('[data-ws-new]');
+    if (wsNew) { var kind=wsNew.getAttribute('data-ws-new'); if (kind==='contract') showContract(); else if (kind==='bill') showBill(); return; }
     var r=t.closest && t.closest('[data-act="report"]'); if (r) { var card=r.closest('#cards .card'); showReport(card && card.dataset.id); return; }
   });
 
