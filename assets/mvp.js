@@ -4,6 +4,15 @@
   var NS = 'fsa_mvp_';
   var API_BASE = window.FSA_API_BASE || ''; // 预留：后续接入后端后改成 https://api.example.com
 
+  // 角色定义：landlord=房东, tenant=租客, admin=管理员
+  var ROLES = {
+    landlord: { label: '房东登录', icon: '🏠', desc: '发布房源、管理出租信息' },
+    tenant:   { label: '租客登录', icon: '🔑', desc: '浏览房源、收藏对比、合同账单' },
+    admin:    { label: '管理员登录', icon: '🛡', desc: '平台管理、房源审核、数据后台' }
+  };
+  function roleInfo(role) { return ROLES[role] || { label: '未知角色', icon: '👤', desc: '' }; }
+  function isValidMobile(value) { return /^1[3-9]\d{9}$/.test(String(value == null ? '' : value)); }
+
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function store(k, v) {
@@ -53,7 +62,33 @@
       '.fsa-visit-item{border:1px solid var(--line,#e2eae7);border-radius:14px;padding:12px;display:grid;gap:6px;background:var(--panel-2,#fbfdfc)}',
       '.fsa-visit-item b{font-size:14px}.fsa-visit-item small{color:var(--muted,#6b7f79)}',
       '.fsa-pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:12px;border:1px solid var(--line,#e2eae7);color:var(--muted,#6b7f79)}',
-      '@media (max-width:560px){.fsa-mvp-grid{grid-template-columns:1fr}}'
+      '@media (max-width:560px){.fsa-mvp-grid{grid-template-columns:1fr}}',
+      /* ====== 角色选择登录 ====== */
+      '.fsa-role-grid{display:grid;grid-template-columns:1fr;gap:14px}',
+      '.fsa-role-btn{display:flex;align-items:center;gap:14px;padding:18px 16px;border:2px solid var(--line,#e2eae7);background:var(--panel-2,#fbfdfc);border-radius:16px;cursor:pointer;transition:.15s;text-align:left}',
+      '.fsa-role-btn:hover{border-color:var(--brand,#0d9488);background:var(--brand-soft,#e6f6f3);transform:translateY(-1px)}',
+      '.fsa-role-btn .ri{width:46px;height:46px;border-radius:14px;background:var(--brand-soft,#e6f6f3);color:var(--brand,#0d9488);display:grid;place-items:center;font-size:24px;flex:none}',
+      '.fsa-role-btn .rt{flex:1;min-width:0}',
+      '.fsa-role-btn .rt b{display:block;font-size:16px;font-weight:800;color:var(--text,#12211d)}',
+      '.fsa-role-btn .rt small{display:block;font-size:12px;color:var(--muted,#6b7f79);margin-top:3px}',
+      '.fsa-role-btn.landlord:hover{border-color:#b8432b;background:#fdf3ef}',
+      '.fsa-role-btn.landlord .ri{background:#fdf3ef;color:#b8432b}',
+      '.fsa-role-btn.tenant:hover{border-color:#2f7d4f;background:#eef7f1}',
+      '.fsa-role-btn.tenant .ri{background:#eef7f1;color:#2f7d4f}',
+      '.fsa-role-btn.admin:hover{border-color:#1d4ed8;background:#eef2fe}',
+      '.fsa-role-btn.admin .ri{background:#eef2fe;color:#1d4ed8}',
+      '.fsa-role-back{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted,#6b7f79);cursor:pointer;padding:6px 0;background:none;border:none}',
+      '.fsa-role-back:hover{color:var(--brand,#0d9488)}',
+      '.fsa-session-role{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}',
+      '.fsa-session-role.landlord{background:#fdf3ef;color:#b8432b}',
+      '.fsa-session-role.tenant{background:#eef7f1;color:#2f7d4f}',
+      '.fsa-session-role.admin{background:#eef2fe;color:#1d4ed8}',
+      '@media (min-width:561px){.fsa-role-grid{grid-template-columns:1fr}}',
+      '.fsa-rep-warn{flex:1;min-width:200px;margin-right:auto;align-self:center;color:#d92d20;font-size:12.5px;font-weight:800;line-height:1.5}',
+      '.fsa-rep-read{display:none;border:2px solid #d92d20;background:#fef3f2;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.9;color:#7a271a;max-height:200px;overflow-y:auto}',
+      '.fsa-rep-read.show{display:block}',
+      '.fsa-rep-read b{color:#b42318}',
+      '#saveReport[disabled]{opacity:.55;cursor:not-allowed}'
     ].join('\n');
     document.head.appendChild(css);
   }
@@ -92,51 +127,225 @@
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-mvp-close]')) closeModal(); });
 
   function session() { return store('session'); }
+
+  // 样本导入按钮只供房东/管理员使用；租客登录后从 DOM 移除。
+  // 保存原父节点和相邻节点，退出租客账号后可安全恢复给房东/管理员。
+  var sampleImportBtn = null;
+  var sampleImportParent = null;
+  var sampleImportNext = null;
+
+  // 根据角色控制发布按钮和样本导入按钮。
+  function applyRoleUI() {
+    var s = session();
+    var pubBtn = $('#mvpPublishBtn');
+
+    if (!sampleImportBtn) {
+      sampleImportBtn = $('#importBtn');
+      if (sampleImportBtn) {
+        sampleImportParent = sampleImportBtn.parentNode;
+        sampleImportNext = sampleImportBtn.nextSibling;
+      }
+    }
+
+    var canImportSamples = !!(s && (s.role === 'landlord' || s.role === 'admin'));
+    if (sampleImportBtn) {
+      if (canImportSamples) {
+        if (!document.body.contains(sampleImportBtn) && sampleImportParent) {
+          var anchor = sampleImportNext && sampleImportNext.parentNode === sampleImportParent ? sampleImportNext : null;
+          sampleImportParent.insertBefore(sampleImportBtn, anchor);
+        }
+        sampleImportBtn.style.display = '';
+      } else if (sampleImportBtn.parentNode) {
+        sampleImportBtn.parentNode.removeChild(sampleImportBtn);
+      }
+    }
+
+    if (!pubBtn) return;
+    if (!s) {
+      // 未登录：保留原有发布按钮行为，点击后仍由登录拦截器引导登录。
+      if (!document.body.contains(pubBtn)) {
+        var ws = $('#mvpWorkspaceBtn');
+        if (ws && ws.parentNode) ws.parentNode.insertBefore(pubBtn, ws);
+      }
+      pubBtn.style.display = '';
+      return;
+    }
+    if (s.role === 'tenant') {
+      // 租客：彻底移除发布按钮。
+      if (pubBtn.parentNode) pubBtn.parentNode.removeChild(pubBtn);
+    } else {
+      // 房东/管理员：确保发布按钮存在并显示。
+      if (!document.body.contains(pubBtn)) {
+        var ws2 = $('#mvpWorkspaceBtn');
+        if (ws2 && ws2.parentNode) ws2.parentNode.insertBefore(pubBtn, ws2);
+      }
+      pubBtn.style.display = '';
+    }
+  }
+
   function refreshAuthUI() {
     var b = $('#mvpLoginBtn');
     if (!b) return;
     var s = session();
-    b.textContent = s ? '👤 ' + (s.phone || '我的') : '👤 登录';
-    b.title = s ? '查看登录状态 / 退出' : '演示登录（本地存储，不发送短信）';
+    if (s) {
+      var ri = roleInfo(s.role);
+      var label = s.role === 'admin' ? (s.user || ri.label.replace('登录','')) : (s.phone ? s.phone.slice(-4) : ri.label.replace('登录',''));
+      b.textContent = ri.icon + ' ' + label;
+      b.title = '当前角色：' + ri.label.replace('登录','') + ' · ' + (s.user || s.phone || '') + '（点击退出）';
+    } else {
+      b.textContent = '👤 登录';
+      b.title = '登录（手机号 + 验证码）';
+    }
+    applyRoleUI();
   }
 
   function showLogin() {
     var s = session();
     if (s) {
-      modal(head('登录状态', '当前为本地演示账号，数据只保存在这台设备的浏览器里。') +
-        '<div class="fsa-mvp-body"><div class="fsa-mvp-note">已登录手机号：' + esc(s.phone) + '<br>后续接入后端后，这里换成短信验证码 + JWT 会话。</div>' +
-        '<div class="fsa-mvp-actions"><button class="fsa-mvp-btn" data-mvp-logout>退出登录</button><button class="fsa-mvp-btn primary" data-mvp-close>完成</button></div></div>');
+      var ri = roleInfo(s.role);
+      var idField = s.role === 'admin' ? ('管理员账号：' + esc(s.user)) : ('已登录手机号：' + esc(s.phone));
+      var note = s.role === 'admin' ? '管理员账号由后端校验，密码不存储在本地浏览器。' : '当前为本地演示账号，数据只保存在这台设备的浏览器里。后续接入后端后换成短信验证码 + JWT 会话。';
+      modal(head('登录状态', '') +
+        '<div class="fsa-mvp-body">' +
+          '<div class="fsa-mvp-note">' +
+            '<span class="fsa-session-role ' + esc(s.role) + '">' + ri.icon + ' ' + esc(ri.label.replace('登录','')) + '</span><br><br>' +
+            idField + '<br>' +
+            note +
+          '</div>' +
+          '<div class="fsa-mvp-actions"><button class="fsa-mvp-btn" data-mvp-logout>退出登录</button><button class="fsa-mvp-btn primary" data-mvp-close>完成</button></div>' +
+        '</div>');
       return;
     }
-    modal(head('登录 / 注册', '验证码直接显示在页面中，仅用于打通本地流程。') +
+    // 第一步：选择角色
+    modal(head('选择登录身份', '不同身份拥有不同功能权限') +
       '<div class="fsa-mvp-body">' +
-        '<div class="fsa-mvp-grid"><label class="fsa-mvp-field"><span>手机号</span><input id="mvpPhone" inputmode="tel" maxlength="11" placeholder="请输入 11 位手机号"></label>' +
-        '<label class="fsa-mvp-field"><span>验证码</span><input id="mvpCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码"></label></div>' +
-        '<div class="fsa-mvp-actions"><button class="fsa-mvp-btn" id="mvpSendCode">获取验证码</button><button class="fsa-mvp-btn primary" id="mvpDoLogin">登录</button></div>' +
-        '<div class="fsa-mvp-note">没有短信服务商前，不要把验证码展示在生产环境；正式版应使用运营商短信 + 图形/行为验证码防刷。</div>' +
+        '<div class="fsa-role-grid">' +
+          Object.keys(ROLES).map(function (key) {
+            var r = ROLES[key];
+            return '<button class="fsa-role-btn ' + key + '" data-role="' + key + '">' +
+              '<span class="ri">' + r.icon + '</span>' +
+              '<span class="rt"><b>' + esc(r.label) + '</b><small>' + esc(r.desc) + '</small></span>' +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="fsa-mvp-note">房东、租客和管理员账号都必须使用恰好 11 位有效手机号；房东/租客使用验证码，管理员使用密码。</div>' +
       '</div>');
+  }
+
+  // 第二步：按角色显示不同登录表单
+  function showLoginForm(role) {
+    var r = roleInfo(role);
+    if (role === 'admin') {
+      // 管理员：用户名 + 密码，走后端校验（不硬编码密码）
+      modal(head(r.label, r.desc) +
+        '<div class="fsa-mvp-body">' +
+          '<button class="fsa-role-back" data-role-back>← 返回选择身份</button>' +
+          '<div class="fsa-mvp-grid">' +
+            '<label class="fsa-mvp-field"><span>管理员手机号（11 位）</span><input id="mvpAdminPhone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="1[3-9][0-9]{9}" minlength="11" placeholder="请输入恰好 11 位手机号" required></label>' +
+            '<label class="fsa-mvp-field"><span>管理员密码</span><input id="mvpAdminPass" type="password" autocomplete="current-password" placeholder="请输入管理员密码"></label>' +
+          '</div>' +
+          '<div class="fsa-mvp-actions"><button class="fsa-mvp-btn primary" id="mvpDoLogin">登录</button></div>' +
+          '<div class="fsa-mvp-note">管理员手机号作为登录账号，由后端校验密码；密码不会存储在前端。如提示"服务未配置"，请联系技术部署后端接口。</div>' +
+          '<input type="hidden" id="mvpRole" value="admin">' +
+        '</div>');
+      return;
+    }
+    // 房东/租客：手机号 + 验证码
+    modal(head(r.label, r.desc) +
+      '<div class="fsa-mvp-body">' +
+        '<button class="fsa-role-back" data-role-back>← 返回选择身份</button>' +
+        '<div class="fsa-mvp-grid">' +
+          '<label class="fsa-mvp-field"><span>手机号（必须恰好 11 位）</span><input id="mvpPhone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="1[3-9][0-9]{9}" minlength="11" placeholder="请输入恰好 11 位手机号" required></label>' +
+          '<label class="fsa-mvp-field"><span>验证码</span><input id="mvpCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码"></label>' +
+        '</div>' +
+        '<div class="fsa-mvp-actions"><button class="fsa-mvp-btn" id="mvpSendCode">获取验证码</button><button class="fsa-mvp-btn primary" id="mvpDoLogin">登录</button></div>' +
+        '<div class="fsa-mvp-note">测试阶段验证码会直接显示在页面上；正式版将接入运营商短信网关 + 图形/行为验证码防刷。</div>' +
+        '<input type="hidden" id="mvpRole" value="' + esc(role) + '">' +
+      '</div>');
+  }
+
+  // 管理员登录：调用后端 API 校验，密码不落地前端
+  function adminLogin(phone, pass) {
+    if (!isValidMobile(phone)) { toast('管理员手机号必须是恰好 11 位有效手机号'); return; }
+    // 失败次数限制：5 次失败锁定 10 分钟（前端层面，后端也应有限流）
+    var lock = store('admin_lock');
+    if (lock && lock.until > Date.now()) {
+      var mins = Math.ceil((lock.until - Date.now()) / 60000);
+      toast('登录失败次数过多，请 ' + mins + ' 分钟后再试');
+      return;
+    }
+    if (!API_BASE) {
+      toast('管理员后端服务暂未配置，请联系技术部署');
+      return;
+    }
+    var btn = $('#mvpDoLogin');
+    if (btn) { btn.disabled = true; btn.textContent = '登录中...'; }
+    var url = API_BASE.replace(/\/$/, '') + '/admin/login';
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: phone, password: pass })
+    })
+    .then(function (res) { return res.json().catch(function(){ return { ok: false, msg: '服务器响应异常' }; }); })
+    .then(function (data) {
+      if (data && data.ok) {
+        store('session', { user: phone, phone: phone, role: 'admin', name: '管理员', token: data.token || '', createdAt: new Date().toISOString() });
+        store('admin_lock', null);
+        refreshAuthUI(); closeModal(); toast('管理员登录成功');
+      } else {
+        var fails = (lock && lock.count || 0) + 1;
+        if (fails >= 5) {
+          store('admin_lock', { count: fails, until: Date.now() + 10 * 60 * 1000 });
+          toast('用户名或密码错误，已锁定 10 分钟');
+        } else {
+          store('admin_lock', { count: fails, until: 0 });
+          toast('用户名或密码错误（还剩 ' + (5 - fails) + ' 次）');
+        }
+      }
+    })
+    .catch(function () { toast('网络异常，请稍后重试'); })
+    .finally(function () {
+      if (btn) { btn.disabled = false; btn.textContent = '登录'; }
+    });
   }
 
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t.id === 'mvpLoginBtn') { showLogin(); return; }
+    // 角色选择按钮
+    var roleBtn = t.closest && t.closest('[data-role]');
+    if (roleBtn && roleBtn.getAttribute('data-role')) { showLoginForm(roleBtn.getAttribute('data-role')); return; }
+    // 返回角色选择
+    if (t.closest && t.closest('[data-role-back]')) { showLogin(); return; }
     if (t.id === 'mvpSendCode') {
-      var phone = ($('#mvpPhone') && $('#mvpPhone').value || '').replace(/\D/g, '');
-      if (!/^1[3-9]\d{9}$/.test(phone)) { toast('请输入正确的 11 位手机号'); return; }
+      var phone = ($('#mvpPhone') && $('#mvpPhone').value) || '';
+      if (!isValidMobile(phone)) { toast('手机号必须是恰好 11 位有效数字，多一位或少一位都不能提交'); return; }
       var code = String(Math.floor(100000 + Math.random() * 900000));
       store('pending_code', { phone: phone, code: code, exp: Date.now() + 5 * 60 * 1000 });
       toast('演示验证码：' + code + '（5 分钟内有效）');
       return;
     }
     if (t.id === 'mvpDoLogin') {
-      var phone = ($('#mvpPhone') && $('#mvpPhone').value || '').replace(/\D/g, '');
+      var role = ($('#mvpRole') && $('#mvpRole').value) || 'tenant';
+      // 管理员：用户名 + 密码 → 后端校验
+      if (role === 'admin') {
+        var phone = ($('#mvpAdminPhone') && $('#mvpAdminPhone').value) || '';
+        var pass = ($('#mvpAdminPass') && $('#mvpAdminPass').value) || '';
+        if (!isValidMobile(phone)) { toast('管理员手机号必须是恰好 11 位有效数字，多一位或少一位都不能提交'); return; }
+        if (!pass) { toast('请输入管理员密码'); return; }
+        adminLogin(phone, pass);
+        return;
+      }
+      // 房东/租客：手机号 + 验证码
+      var phone = ($('#mvpPhone') && $('#mvpPhone').value) || '';
       var code = ($('#mvpCode') && $('#mvpCode').value || '').trim();
       var pending = store('pending_code');
-      if (!/^1[3-9]\d{9}$/.test(phone)) { toast('请输入正确的手机号'); return; }
+      if (!isValidMobile(phone)) { toast('手机号必须是恰好 11 位有效数字，多一位或少一位都不能登录'); return; }
       if (!pending || pending.phone !== phone || pending.code !== code || pending.exp < Date.now()) { toast('验证码不正确或已过期'); return; }
-      store('session', { phone: phone, name: '租客', createdAt: new Date().toISOString() });
+      var roleName = roleInfo(role).label.replace('登录', '');
+      store('session', { phone: phone, role: role, name: roleName, createdAt: new Date().toISOString() });
       store('pending_code', null);
-      refreshAuthUI(); closeModal(); toast('登录成功');
+      refreshAuthUI(); closeModal(); toast(roleName + '登录成功');
       return;
     }
     if (t.closest && t.closest('[data-mvp-logout]')) { store('session', null); refreshAuthUI(); closeModal(); toast('已退出登录'); return; }
@@ -344,9 +553,34 @@
         field('举报类型', select('repType',['虚假房源','价格异常','联系方式无效','疑似诈骗','违规隔断','图片盗用'])) +
         field('联系方式（选填）', input('repPhone','inputmode="tel" maxlength="11" placeholder="便于平台回访"')) +
         field('详细说明', textarea('repDetail','请描述问题，平台会优先处理疑似诈骗与虚假房源。'), true) +
-      '</div>',
-      '<button class="fsa-mvp-btn" data-mvp-close>取消</button><button class="fsa-mvp-btn primary" id="saveReport">提交举报</button>');
-    $('#saveReport').onclick=function(){ var rec={ id:'rp_'+Date.now().toString(36), targetId:it?it.id:'', community:it?it.community:'', type:$('#repType').value, phone:($('#repPhone').value||'').replace(/\D/g,''), detail:$('#repDetail').value.trim(), status:'open', createdAt:new Date().toISOString() }; if(!rec.detail){toast('请填写举报说明');return;} saveRecord('reports',rec,'report.create'); closeModal(); toast('已收到举报，平台审核后会处理'); };
+      '</div>' +
+      '<div class="fsa-rep-read" id="repReadBox"><b>举报审核详细说明（阅读 5 秒后方可提交）</b><br>1. 一经发布虚假房源，抓到，举报，<b>永远拉入黑名单</b>。<br>2. 举报须实事求是，恶意举报、诬告同样记录信用档案。<br>3. 提交后进入平台审核，疑似诈骗与虚假房源优先核查。<br>4. 审核结果通过所留联系方式回访，请保持畅通。</div>',
+      '<span class="fsa-rep-warn">一经发布虚假房源，抓到，举报，永远拉入黑名单</span><button class="fsa-mvp-btn" data-mvp-close>取消</button><button class="fsa-mvp-btn primary" id="saveReport">审核</button>');
+    var stage = 1, timer = null;
+    $('#saveReport').onclick = function () {
+      var btn = $('#saveReport');
+      if (!btn) return;
+      var detail = ($('#repDetail').value || '').trim();
+      if (stage === 1) {
+        if (!detail) { toast('请填写举报说明'); return; }
+        stage = 2;
+        var box = $('#repReadBox'); if (box) box.classList.add('show');
+        var left = 5;
+        btn.disabled = true;
+        btn.textContent = '阅读详细说明 ' + left + 's';
+        timer = setInterval(function () {
+          var b = $('#saveReport');
+          if (!b) { clearInterval(timer); return; }
+          left--;
+          if (left <= 0) { clearInterval(timer); b.disabled = false; b.textContent = '提交审核'; }
+          else { b.textContent = '阅读详细说明 ' + left + 's'; }
+        }, 1000);
+        return;
+      }
+      if (btn.disabled) return;
+      var rec = { id:'rp_'+Date.now().toString(36), targetId:it?it.id:'', community:it?it.community:'', type:$('#repType').value, phone:($('#repPhone').value||'').replace(/\D/g,''), detail:detail, status:'open', createdAt:new Date().toISOString() };
+      saveRecord('reports',rec,'report.create'); closeModal(); toast('已收到举报，平台审核后会处理');
+    };
   }
 
   function previewText(title, text) {
@@ -355,9 +589,15 @@
   }
 
   function showWorkspace(tab) {
+    var s = session();
+    var isTenant = s && s.role === 'tenant';
     var tabs = [
       ['publish','发布'],['contract','合同'],['bill','账单'],['report','举报']
     ];
+    // 租客：去掉发布标签
+    if (isTenant) { tabs = tabs.filter(function(t){ return t[0] !== 'publish'; }); }
+    // 如果当前 tab 是 publish 但被过滤了，默认跳到合同
+    if (isTenant && tab === 'publish') tab = 'contract';
     var counts = {
       publish:(store('my_listings')||[]).length,
       contract:(store('contracts')||[]).length, bill:(store('bills')||[]).length,
@@ -390,6 +630,19 @@
     if (wsNew) { var kind=wsNew.getAttribute('data-ws-new'); if (kind==='contract') showContract(); else if (kind==='bill') showBill(); return; }
     var r=t.closest && t.closest('[data-act="report"]'); if (r) { var card=r.closest('#cards .card'); showReport(card && card.dataset.id); return; }
   });
+
+  // 未登录只允许浏览：功能类点击统一先引导登录
+  document.addEventListener('click', function (e) {
+    if (session()) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var el = t.closest('#cards .card,[data-act],[data-flip],[data-remove],[data-cmp],[data-favmodal],[data-copy],[data-copywx],[data-editcoord],#doCompare,#clearCompare,#exportBtn,#backupBtn,#installBtn,#mvpPublishBtn,#mvpWorkspaceBtn,.tab[data-view="fav"],.tab[data-view="stats"],.tab[data-view="official"]');
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    showLogin();
+    toast('请先登录后再使用该功能');
+  }, true);
 
   ensureCss(); refreshAuthUI(); refreshWorkspaceBadge();
 })();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'foshan-rent-assistant-v40-app-store-ready';
+const CACHE_NAME = 'foshan-rent-assistant-v56-landlord-import-role-guard';
 const CACHE_PREFIX = 'foshan-rent-assistant-';
 const APP_FILES = [
   './',

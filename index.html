@@ -395,18 +395,17 @@
   .detail-bottom>div>.k,.detail-bottom>div>.v{background:transparent;border:0;border-radius:0;padding:0}
   .detail-bottom .k{font-size:12px;color:var(--muted);font-weight:600}
   .detail-bottom .v{font-size:14px;font-weight:700;margin-top:3px}
-  /* 地铁板块：列车在上，信息卡紧贴列车下方，路线图轻微向左右延伸 */
-  .metro-panel{position:relative;container-type:inline-size;z-index:1}
-  .metro-panel:before{content:"";display:block;padding-top:124%}
-  .metro-stage{position:absolute;left:0;top:0;width:100%;border-radius:12px;background:transparent;z-index:3;perspective:1000px;transform-style:preserve-3d}
-  .metro-stage img.metro-train{display:block;width:100%;height:auto;border-radius:12px;transform-origin:60% 70%;will-change:transform,opacity,filter;box-shadow:0 12px 26px rgba(38,24,82,.16)}
+  /* 地铁板块：列车在上，信息卡紧贴列车下方，路线图完整显示在栏内 */
+  .metro-panel{position:relative;z-index:1;display:flex;flex-direction:column}
+  .metro-stage{position:relative;width:100%;border-radius:12px 12px 0 0;background:transparent;z-index:3;perspective:1000px;transform-style:preserve-3d}
+  .metro-stage img.metro-train{display:block;width:100%;height:auto;border-radius:12px 12px 0 0;transform-origin:60% 70%;will-change:transform,opacity,filter;box-shadow:0 12px 26px rgba(38,24,82,.16)}
   .metro-stage:after{content:"";position:absolute;z-index:-1;left:28%;right:-24%;top:38%;bottom:-10%;background:linear-gradient(100deg,transparent,rgba(174,137,255,.34),rgba(86,210,255,.2),transparent);filter:blur(13px);opacity:0;pointer-events:none}
-  .metro-info{position:absolute;left:0;right:0;top:70.6cqw;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 11px;background:#fff;border-radius:0 0 12px 12px;box-shadow:0 7px 16px rgba(44,37,76,.05)}
+  .metro-info{position:relative;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 11px;background:#fff;border-radius:0 0 12px 12px;box-shadow:0 7px 16px rgba(44,37,76,.05)}
   .metro-label{font-size:11px;color:#8d8780;font-weight:500;line-height:1.25}
   .metro-station{font-size:12px;font-weight:800;color:#24201d;letter-spacing:0;line-height:1.35;white-space:nowrap}
   .metro-dist{font-size:11px;color:#292522;font-weight:650;line-height:1.35}
-  .metro-route{position:absolute;left:-12%;top:68cqw;width:140%;z-index:1;overflow:visible;transform-style:preserve-3d}
-  .metro-route>img{display:block;width:100%;height:auto;transform-origin:50% 55%;filter:drop-shadow(0 10px 14px rgba(49,40,110,.16))}
+  .metro-route{position:relative;width:100%;z-index:1;margin-top:10px;transform-style:preserve-3d}
+  .metro-route>img{display:block;width:100%;height:auto;border-radius:12px;transform-origin:50% 55%;filter:drop-shadow(0 10px 14px rgba(49,40,110,.16))}
   .metro-route .station-tag{position:absolute;left:55%;right:26%;top:54%;width:auto;height:25%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#fff;border:0;border-radius:7px;padding:4px;font-size:12px;font-weight:700;color:#373139;white-space:nowrap;box-shadow:0 3px 9px rgba(30,25,60,.2);z-index:3;transform-origin:50% 100%}
   .metro-route .station-tag:after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg);z-index:-1}
   .detail-opening .metro-train{animation:trainBurst 1.1s cubic-bezier(.16,.82,.2,1) .46s both}
@@ -755,7 +754,6 @@
   /* ---------- 安全区与触摸适配 ---------- */
   body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   .compare-in{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-  .modal{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px)}
   .modal-body{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
   html.touch .icon-btn{height:40px;min-height:40px}
   html.touch .chip{min-height:40px;padding-top:6px;padding-bottom:6px}
@@ -2257,8 +2255,21 @@ function toggleFlip(card) {
 }
 
 document.addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("[data-mvp-logout]")) { FLIPPED.clear(); render(); }
+});
+
+document.addEventListener("click", function (e) {
   var card = e.target.closest && e.target.closest("#cards .card");
   if (!card) return;
+  // 未登录只能浏览，翻转卡片需登录
+  if (e.target.closest("[data-flip]") || !e.target.closest("a,button,input,select,textarea,[data-act]")) {
+    if (!localStorage.getItem("fsa_mvp_session")) {
+      e.preventDefault();
+      var lb = document.getElementById("mvpLoginBtn");
+      if (lb) lb.click(); else alert("请先登录后再查看详情");
+      return;
+    }
+  }
   if (e.target.closest("[data-flip]")) { e.preventDefault(); toggleFlip(card); return; }
   if (e.target.closest("a,button,input,select,textarea,[data-act]")) return;
   toggleFlip(card);
@@ -2482,6 +2493,12 @@ function metroPanelHTML(it) {
 }
 
 function openDetail(id) {
+  // 未登录只能浏览卡片正面，查看详情需登录
+  if (!localStorage.getItem("fsa_mvp_session")) {
+    var lb = document.getElementById("mvpLoginBtn");
+    if (lb) lb.click(); else alert("请先登录后再查看详情");
+    return;
+  }
   var it = LISTINGS.find(function (x) { return x.id === id; });
   if (!it) return;
   var fav = favs.has(it.id);
@@ -2979,6 +2996,18 @@ function openOfficialForListing(id) {
 function render() { showView(state.view); }
 
 function showView(name) {
+  // 片区行情与官方行情必须已登录；JSON 字符串 "null" 不能被误判为登录状态。
+  if (name === "stats" || name === "official") {
+    var marketSession = null;
+    try { marketSession = JSON.parse(localStorage.getItem("fsa_mvp_session") || "null"); } catch (_) { marketSession = null; }
+    if (!marketSession) {
+      var loginButton = document.getElementById("mvpLoginBtn");
+      if (loginButton) loginButton.click();
+      else alert("请先登录后再查看行情");
+      toast("请先登录后再查看行情");
+      name = "list";
+    }
+  }
   state.view = name;
   // 标签高亮：不用 classList.toggle(name, force)，老内核会忽略第二个参数
   $$(".tab").forEach(function (b) {
@@ -3195,7 +3224,7 @@ document.addEventListener("click", function (e) {
 
 $("#doCompare").addEventListener("click", openCompare);
 $("#clearCompare").addEventListener("click", function () { compare = []; render(); });
-$("#importBtn").addEventListener("click", openImport);
+$("#importBtn").addEventListener("click", function () { openImport(); });
 
 $("#sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
 $("#exportBtn").addEventListener("click", exportCSV);
@@ -3257,6 +3286,10 @@ $("#bannerClose").addEventListener("click", function () {
 
 // 说明弹窗
 $("#aboutBtn").addEventListener("click", function () {
+  var helpSession = store.get("fsa_mvp_session", null);
+  var sampleImportHelp = (helpSession && (helpSession.role === "landlord" || helpSession.role === "admin"))
+    ? '<div class="note" style="margin-bottom:12px"><b>提供房源样本：</b>点右上角「📥 提供房源样本」，把房源文案或表格整段粘进去。支持「区|片区|小区|户型|出租方式|月租|面积|…」这种竖线分隔的多行数据，也支持直接粘聊天/网页文案自动提取。导入的记录只存本机，可一键清空，不影响示例数据。</div>'
+    : '';
   showModal(
     '<div class="modal-head"><div><h3>数据说明 & 使用提示</h3>' +
       '<div class="sub">佛山便宜租房 · 信息助手</div></div><button class="x" data-close>✕</button></div>' +
@@ -3272,11 +3305,7 @@ $("#aboutBtn").addEventListener("click", function () {
         "的格式填写即可（标签与联系方式内部用 | 分隔，距地铁填 0 表示无地铁）。最后一栏填了真实号码就会完整显示；留空的话，在页面上点「录入联系方式」手动填。" +
         "改完保存，刷新页面就能看到新数据。" +
       "</div>" +
-      '<div class="note" style="margin-bottom:12px">' +
-        "<b>提供房源样本：</b>点右上角「📥 提供房源样本」，把房源文案或表格整段粘进去。" +
-        "支持「区|片区|小区|户型|出租方式|月租|面积|…」这种竖线分隔的多行数据，也支持直接粘聊天/网页文案自动提取。" +
-        "导入的记录只存本机，可一键清空，不影响示例数据。" +
-      "</div>" +
+      sampleImportHelp +
       '<div class="note" style="margin-bottom:12px">' +
         "<b>关于联系方式：</b>示例房源<b>不含真实房东信息</b>——之前版本里的电话和微信号是虚构占位，已全部清空，" +
         "所以那时候搜微信搜不到、电话也打不通。现在改为：在房源详情里点「录入联系方式」，填你自己核实过的手机号 / 微信号，" +
@@ -3457,6 +3486,11 @@ function parseImport(text) {
 }
 
 function openImport() {
+  var importSession = store.get("fsa_mvp_session", null);
+  if (!importSession || (importSession.role !== "landlord" && importSession.role !== "admin")) {
+    toast("提供房源样本仅向房东和管理员开放");
+    return;
+  }
   showModal(
     '<div class="modal-head"><div><h3>提供房源样本</h3>' +
       '<div class="sub">支持整行结构化数据，也支持直接粘聊天 / 网页文案</div></div>' +
@@ -3615,7 +3649,13 @@ window.LISTINGS = LISTINGS;
 })();
 
 </script>
-<script src="assets/mvp.js"></script>
+<!-- ====== 后端 API 配置（腾讯云域名审核通过后填入） ====== -->
+<script>
+  // 管理员登录后端接口地址。域名审核通过后，把下面的空字符串改成你的接口域名，例如：
+  // window.FSA_API_BASE = 'https://api.your-domain.com';
+  window.FSA_API_BASE = '';
+</script>
+<script src="assets/mvp.js?v=58"></script>
 <script>
 (function () {
   var action = new URLSearchParams(location.search).get('action');
