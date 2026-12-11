@@ -258,8 +258,9 @@
           '<label class="fsa-mvp-field"><span>手机号（必须恰好 11 位）</span><input id="mvpPhone" type="tel" inputmode="numeric" autocomplete="tel-national" pattern="1[3-9][0-9]{9}" minlength="11" placeholder="请输入恰好 11 位手机号" required></label>' +
           '<label class="fsa-mvp-field"><span>验证码</span><input id="mvpCode" inputmode="numeric" maxlength="6" placeholder="6 位验证码"></label>' +
         '</div>' +
-        '<div class="fsa-mvp-actions"><button class="fsa-mvp-btn" id="mvpSendCode">获取验证码</button><button class="fsa-mvp-btn primary" id="mvpDoLogin">登录</button></div>' +
-        '<div class="fsa-mvp-note">测试阶段验证码会直接显示在页面上；正式版将接入运营商短信网关 + 图形/行为验证码防刷。</div>' +
+        '<div class="fsa-mvp-actions"><button class="fsa-mvp-btn primary" id="mvpAliyunLogin" type="button">运营商一键登录</button></div>' +
+'<div class="fsa-mvp-actions"><button class="fsa-mvp-btn" id="mvpSendCode" type="button">获取验证码</button><button class="fsa-mvp-btn primary" id="mvpDoLogin" type="button">验证码登录</button></div>' +
+       '<div class="fsa-mvp-note">运营商一键登录需要使用手机SIM卡移动数据网络，并关闭Wi-Fi。验证码入口目前仅为演示功能，不会发送真实短信。</div>' +
         '<input type="hidden" id="mvpRole" value="' + esc(role) + '">' +
       '</div>');
   }
@@ -309,6 +310,218 @@
     });
   }
 
+var ALIYUN_AUTH_API_BASE = 'https://foshan-rent-test-d9e983naacc6a91-1323233655.ap-shanghai.app.tcloudbase.com';
+var aliyunLoginBusy = false;
+
+function aliyunOneClickLogin(button, role) {
+  if (aliyunLoginBusy) return;
+
+  if (role !== 'landlord' && role !== 'tenant') {
+    toast('请先选择房东或租客身份');
+    return;
+  }
+
+  if (!window.PhoneNumberServer) {
+    toast('阿里云认证组件未加载，请刷新页面后重试');
+    return;
+  }
+
+  aliyunLoginBusy = true;
+  var oldText = button ? button.textContent : '运营商一键登录';
+
+  function finish() {
+    aliyunLoginBusy = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = oldText;
+    }
+  }
+
+  function reportSdkError(stage, result) {
+    var code = result && result.code != null
+      ? String(result.code)
+      : '';
+
+    toast(stage + (code
+      ? '（错误码 ' + code + '）'
+      : '，请检查网络后重试'));
+
+    finish();
+  }
+
+  function postJson(path, payload) {
+    return fetch(ALIYUN_AUTH_API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload || {}),
+      cache: 'no-store'
+    }).then(function (response) {
+      return response.json().then(function (body) {
+        return {
+          ok: response.ok,
+          body: body
+        };
+      });
+    });
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = '正在连接运营商…';
+  }
+
+  // 第一步：向腾讯云后端获取阿里云授权Token
+  postJson('/api/aliyun/auth-token', {})
+    .then(function (result) {
+      var body = result.body || {};
+      var tokenData = body.data || {};
+
+      if (
+        !result.ok ||
+        body.success !== true ||
+        !tokenData.accessToken ||
+        !tokenData.jwtToken
+      ) {
+        throw new Error(
+          body.message || '获取运营商认证参数失败'
+        );
+      }
+
+      // 第二步：初始化阿里云H5 SDK
+      var phoneNumberServer = new window.PhoneNumberServer();
+
+      if (button) {
+        button.textContent = '正在验证运营商环境…';
+      }
+
+      // 第三步：验证一键登录能力
+      phoneNumberServer.checkLoginAvailable({
+        accessToken: tokenData.accessToken,
+        jwtToken: tokenData.jwtToken,
+
+        success: function (checkResult) {
+          if (
+            !checkResult ||
+            Number(checkResult.code) !== 600000
+          ) {
+            reportSdkError(
+              '运营商鉴权未通过',
+              checkResult
+            );
+            return;
+          }
+
+          if (button) {
+            button.textContent = '请在授权页面确认登录…';
+          }
+
+          // 第四步：唤起阿里云官方授权页面
+          try {
+            phoneNumberServer.getLoginToken({
+              authPageOption: {
+                navText: '手机号一键登录',
+                subtitle: '请核对本机号码并阅读运营商服务协议',
+                btnText: '登录',
+                isDialog: true
+              },
+
+              success: function (authResult) {
+                if (
+                  !authResult ||
+                  Number(authResult.code) !== 600000 ||
+                  !authResult.spToken
+                ) {
+                  reportSdkError(
+                    '获取运营商授权凭证失败',
+                    authResult
+                  );
+                  return;
+                }
+
+                if (button) {
+                  button.textContent = '正在完成手机号验证…';
+                }
+
+                // 第五步：将spToken交给腾讯云后端换取手机号
+                postJson('/api/aliyun/get-phone', {
+                  spToken: authResult.spToken
+                })
+                  .then(function (phoneResult) {
+                    var phoneBody = phoneResult.body || {};
+                    var mobile = phoneBody.data &&
+                      phoneBody.data.mobile;
+
+                    if (
+                      !phoneResult.ok ||
+                      phoneBody.success !== true ||
+                      !isValidMobile(mobile)
+                    ) {
+                      throw new Error(
+                        phoneBody.message ||
+                        '运营商手机号验证失败，请改用其他方式登录'
+                      );
+                    }
+
+                    // 第六步：沿用现有房东/租客会话结构
+                    var roleName = roleInfo(role)
+                      .label.replace('登录', '');
+
+                    store('session', {
+                      phone: String(mobile),
+                      role: role,
+                      name: roleName,
+                      createdAt: new Date().toISOString()
+                    });
+
+                    store('pending_code', null);
+
+                    finish();
+                    refreshAuthUI();
+                    closeModal();
+                    toast(roleName + '登录成功');
+                  })
+                  .catch(function (error) {
+                    finish();
+                    toast(
+                      error && error.message
+                        ? error.message
+                        : '手机号验证网络异常，请重试'
+                    );
+                  });
+              },
+
+              error: function (authError) {
+                reportSdkError('授权未完成', authError);
+              },
+
+              watch: function (status) {
+                // 用户主动关闭授权页面时恢复按钮
+                if (status === 2) finish();
+              }
+            });
+          } catch (error) {
+            finish();
+            toast('无法打开运营商授权页面，请刷新后重试');
+          }
+        },
+
+        error: function (checkError) {
+          reportSdkError(
+            '运营商环境验证失败',
+            checkError
+          );
+        }
+      });
+    })
+    .catch(function (error) {
+      finish();
+      toast(
+        error && error.message
+          ? error.message
+          : '连接运营商服务失败，请稍后重试'
+      );
+    });
+}
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t.id === 'mvpLoginBtn') { showLogin(); return; }
@@ -317,6 +530,11 @@
     if (roleBtn && roleBtn.getAttribute('data-role')) { showLoginForm(roleBtn.getAttribute('data-role')); return; }
     // 返回角色选择
     if (t.closest && t.closest('[data-role-back]')) { showLogin(); return; }
+    if (t.id === 'mvpAliyunLogin') {
+  var role = ($('#mvpRole') && $('#mvpRole').value) || 'tenant';
+  aliyunOneClickLogin(t, role);
+  return;
+}
     if (t.id === 'mvpSendCode') {
       var phone = ($('#mvpPhone') && $('#mvpPhone').value) || '';
       if (!isValidMobile(phone)) { toast('手机号必须是恰好 11 位有效数字，多一位或少一位都不能提交'); return; }
